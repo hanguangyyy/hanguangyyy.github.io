@@ -212,10 +212,11 @@
       newyear() {
         fireworks(['#ffd76a', '#ff6f91', '#7ad7ff', '#c79bff', '#9bffb0'], 8);
         const year = String(new Date(Date.now() + 183 * DAY).getFullYear());
-        const sign = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, map: painted(1024, 384, c => {
+        const sign = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, map: painted(1024, 384, c => {
           c.font = '900 330px "Segoe UI", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.shadowColor = '#ffb52e'; c.shadowBlur = 40; c.fillStyle = '#ffe9a8'; c.fillText(year, 512, 200);
         }) }));
+        sign.renderOrder = 5; // in front of passing clouds
         sign.position.set(DOWNTOWN[0], 15.6, DOWNTOWN[1]); sign.scale.set(10.5, 3.95, 1);
         scene.add(sign);
       },
