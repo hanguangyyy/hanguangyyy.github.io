@@ -45,6 +45,8 @@
     fog: `${LOW}<path d="M5 17.5h14M7 21h10" stroke="#dfe8f7" stroke-width="1.8" stroke-linecap="round"/>`,
     rain: `${LOW}<path d="M8.5 17l-1 3.5M12.5 17l-1 3.5M16.5 17l-1 3.5" stroke="#7cc8ff" stroke-width="1.8" stroke-linecap="round"/>`,
     snow: `${LOW}<g fill="#fff"><circle cx="8" cy="18" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/><circle cx="16" cy="18" r="1.3"/></g>`,
+    wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.500 2.500 0 1 1-2.500 2.500" fill="none" stroke="#dfe8f7" stroke-width="1.8" stroke-linecap="round"/>',
+    cold: '<path d="M10 13.500V5a2 2 0 1 1 4 0v8.500a4 4 0 1 1-4 0z" fill="none" stroke="#dfe8f7" stroke-width="1.8"/><circle cx="12" cy="17" r="2" fill="#7cc8ff"/>',
     storm: `${LOW}<path d="M13 14.5l-3 4h3l-1.5 4" fill="none" stroke="#ffd27a" stroke-width="1.8" stroke-linejoin="round"/>`
   };
   const icon = name => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -93,12 +95,66 @@
     }));
   }
 
+  // One line of advice for the next three days, most important level first, then the earliest day.
+  // [icon, level (2 dangerous, 1 a change ahead, 0 steady conditions), applies to day d (i = 0 is today), text]
+  const ADVICE = [
+    ['storm', 2, d => d.has(95, 99) && d.chance >= 40, (d, when) => `Thunderstorms expected ${when}. Go indoors when you hear thunder.`],
+    ['rain', 2, d => (d.has(56, 57) || d.has(66, 67)) && d.chance >= 40, (d, when) => `Freezing rain expected ${when}. Watch for icy sidewalks.`],
+    ['snow', 2, d => d.snow >= 10, (d, when) => `Heavy snow expected ${when}, about ${Math.round(d.snow)} cm. Allow extra travel time.`],
+    ['sun', 2, (d, i, days) => i === 0 && days.every(x => x.high >= 30 && x.low >= 20), () => 'Heat wave: three hot days with warm nights. Cities cool slowly, so find a cool place to rest.'],
+    ['sun', 2, d => d.feelsHigh >= 35, (d, when) => `Extreme heat ${when}, feeling like ${degrees(d.feelsHigh)}. Drink water and avoid the midday sun.`],
+    ['snow', 2, d => d.feelsLow <= -27, (d, when) => `Extreme cold ${when}, feeling like ${degrees(d.feelsLow)}. Cover exposed skin.`],
+    ['wind', 2, d => d.gust >= 70, (d, when) => `Strong winds ${when}, gusts up to ${Math.round(d.gust)} km/h. Secure loose items outside.`],
+    ['rain', 2, d => d.rain >= 25, (d, when) => `Heavy rain expected ${when}, about ${Math.round(d.rain)} mm. Watch for flooded streets.`],
+    ['cold', 1, (d, i, days) => i > 0 && days[0].mean - d.mean >= (d.high < 5 ? 4 : 6), (d, when) => `Turning colder ${when}, down to ${degrees(d.low)}. Bundle up.`],
+    ['snow', 1, d => d.snow >= 1 && d.chance >= 40, (d, when) => `Snow expected ${when}, about ${Math.round(d.snow)} cm. Wear boots with good grip.`],
+    ['rain', 1, d => d.rain >= 1 && d.chance >= 50, (d, when) => `Rain expected ${when}. Take an umbrella.`],
+    ['cold', 0, d => d.feelsLow <= -15, (d, when) => `Very cold ${when}, feeling like ${degrees(d.feelsLow)}. Wear a hat, gloves, and layers.`],
+    ['sun', 0, d => d.feelsHigh >= 30, (d, when) => `Hot ${when}, feeling like ${degrees(d.feelsHigh)}. Drink plenty of water.`],
+    ['wind', 1, d => d.gust >= 50, (d, when) => `Windy ${when}, gusts up to ${Math.round(d.gust)} km/h. Hold on to your hat.`],
+    ['fog', 1, d => d.foggy >= 3, (d, when) => `Fog expected ${when}. Take care on the roads.`],
+    ['sun', 0, d => d.uv >= 8, (d, when) => `Very strong sun ${when}, UV index ${Math.round(d.uv)}. Wear sunscreen.`],
+    ['sun', 1, (d, i, days) => i > 0 && d.mean - days[0].mean >= 6, (d, when) => `Warming up ${when}, reaching ${degrees(d.high)}.`]
+  ];
+  function advise({ hourly, daily }, now) {
+    const days = [0, 1, 2].map(i => {
+      // Only the hours still to come count for today
+      const hours = [...Array(24).keys()].map(h => i * 24 + h).filter(h => h >= Math.floor(now));
+      const values = key => hours.map(h => hourly[key]?.[h]).filter(v => v != null);
+      const most = key => Math.max(...values(key)), sum = key => values(key).reduce((a, b) => a + b, 0), codes = values('weather_code');
+      const high = daily.temperature_2m_max[i], low = daily.temperature_2m_min[i];
+      return {
+        high, low, mean: (high + low) / 2, feelsHigh: most('apparent_temperature'), feelsLow: Math.min(...values('apparent_temperature')),
+        snow: sum('snowfall'), rain: sum('rain') + sum('showers'), gust: most('wind_gusts_10m'), uv: most('uv_index'),
+        chance: values('precipitation_probability').length ? most('precipitation_probability') : 100,
+        foggy: codes.filter(c => c === 45 || c === 48).length, has: (a, b) => codes.some(c => c >= a && c <= b)
+      };
+    });
+    const found = days.flatMap((d, i) => ADVICE.map((rule, order) => ({ d, i, rule, order })))
+      .filter(({ d, i, rule }) => rule[2](d, i, days))
+      .sort((a, b) => b.rule[1] - a.rule[1] || a.i - b.i || a.order - b.order)[0];
+    if (!found) {
+      const mild = days.every(d => d.high >= 15 && d.high <= 27);
+      return mild ? ['sun', 0, 'Mild and calm for the next few days. Enjoy the outdoors.'] : ['partly', 0, 'No major weather changes in the next few days.'];
+    }
+    const { d, i, rule } = found;
+    const when = i === 0 ? (now >= 18 ? 'tonight' : 'today') : i === 1 ? 'tomorrow' : 'on ' + new Date(daily.time[i] + 'T12:00').toLocaleDateString('en', { weekday: 'long' });
+    return [rule[0], rule[1], rule[3](d, when)];
+  }
+  function showAdvice([symbol, level, text]) {
+    const line = find('.weather-advice');
+    line.innerHTML = icon(symbol);
+    line.append(text);
+    line.classList.toggle('danger', level === 2);
+  }
+
   async function load() {
+
     const place = await locate();
     const data = await getJSON('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
       latitude: place.lat, longitude: place.lon, timezone: 'auto', forecast_days: 5,
       current: 'temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m',
-      hourly: 'temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,snow_depth',
+      hourly: 'temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,snow_depth,rain,showers,snowfall,precipitation_probability,wind_gusts_10m,uv_index',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration'
     }));
     const next = parse(data);
@@ -106,6 +162,7 @@
     if (place.guess) find('.weather-place').textContent = 'Your location could not be estimated, so this is Montreal.';
     if (place.backup) Object.assign(find('.weather-place a'), { href: 'https://ipwho.is/', textContent: 'ipwho.is' });
     showDays(data.daily);
+    showAdvice(advise(data, next.now()));
     next.show = hour => hour == null ? showNow(next.current, 'now', next.isDark(next.now())) : showNow(next.at(hour), `at ${String(Math.floor(hour)).padStart(2, '0')}:00`, next.isDark(hour));
     next.show();
     card.hidden = false;

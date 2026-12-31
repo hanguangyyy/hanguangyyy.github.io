@@ -93,6 +93,10 @@ nav a[aria-current] { background: var(--field); color: #fff; }
 .weather-now { display: flex; align-items: center; gap: .8em; min-height: 4.2em; line-height: 1.4; }
 .weather-icon svg { display: block; width: 3.1em; height: 3.1em; }
 .weather-temp { font-size: 2.5em; line-height: 1; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hero .weather-advice { display: flex; align-items: center; gap: .6em; margin: .7em 0 1em; padding: .6em .8em; border-radius: 10px; background: #ffffff17; font-size: 1em; line-height: 1.35; }
+.weather-advice svg { flex: none; width: 1.6em; height: 1.6em; }
+.hero .weather-advice.danger { background: #ffd27a; color: #17203a; font-weight: 600; }
+.weather-advice.danger svg { padding: .15em; border-radius: 50%; background: #17203a; }
 .weather-days { list-style: none; margin: .8em 0 .8em; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); font-size: 1em; text-align: center; }
 .weather-days svg { display: block; width: 2.1em; height: 2.1em; margin: .15rem auto; }
 .weather-days i { font-style: normal; color: #b4c1de; }
