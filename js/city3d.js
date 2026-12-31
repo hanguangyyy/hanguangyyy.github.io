@@ -143,7 +143,7 @@
   instances(new T.ConeGeometry(.82, 1, 4).rotateY(Math.PI / 4).translate(0, .5, 0), holdsSnow(lambert('#b4676b', { flatShading: true }), .8), roofs);
   const crown = new T.IcosahedronGeometry(.42, 1).scale(1, 1.25, 1).translate(0, .85, 0), trunk = new T.CylinderGeometry(.05, .07, .5, 5).translate(0, .25, 0);
   const leaf = holdsSnow(lambert('#4f9f6d', { flatShading: true }), .45), bark = lambert('#5b4a4a');
-  instances(crown, leaf, trees); instances(trunk, bark, trees);
+  const crowns = instances(crown, leaf, trees), trunks = instances(trunk, bark, trees);
   // Extra street trees grow when "More trees" is on
   const grow = patch(holdsSnow(lambert('#7cc47a', { flatShading: true }), .4), '', '', '', ''), growing = grow.onBeforeCompile;
   grow.onBeforeCompile = s => {
@@ -284,6 +284,14 @@
     return l;
   });
 
+  // ---- Seasonal surprises from js/festivals.js ----
+  const plain = { names: [], snow: 0, flakes: 0, moon: 1, tick() {} };
+  let festive = plain;
+  try {
+    festive = window.festivals?.decorate({ T, scene, u, add, lambert, shader, pointUniforms: plumes.material.uniforms,
+      trees, crowns, trunks, leaf, snowy, labels, PARK, HILL, DOWNTOWN, hillHeight, blocks }) || plain;
+  } catch (e) { console.warn('Festival decorations skipped:', e); }
+
   // ---- Camera: drag to look around ----
   let W = 0, H = 0, turn = .62, tilt = .5, drag = null, distance = 80, sky = -1;
   function resize() {
@@ -350,7 +358,7 @@
     const w = weather && (mode === 'live' ? weather.current : weather.at(clockHour));
     const added = panel.querySelector('[data-layer="uRain"]').getAttribute('aria-pressed') === 'true' ? 1 : 0;
     goal.uRain = Math.max(added, w ? w.rain : 0);
-    goal.uFlakes = w ? w.snow : 0; goal.uSnow = w ? w.ground : 0; goal.uCloud = w ? w.cloud : .2;
+    goal.uFlakes = Math.max(festive.flakes, w ? w.snow : 0); goal.uSnow = Math.max(festive.snow, w ? w.ground : 0); goal.uCloud = w ? w.cloud : .2;
     const ease = still.matches ? 1 : Math.min(1, step * 3);
     for (const k in goal) u[k].value += (goal[k] - u[k].value) * ease;
     speed += ((w ? w.wind / 3.6 : 3) - speed) * ease; // m/s
@@ -380,8 +388,8 @@
 
     const day = hour > 6 && hour < 18.8, f = day ? (hour - 6) / 12.8 : ((hour + 24 - 18.8) % 24) / 11.2, a = f * Math.PI;
     orb.position.set(-Math.cos(a) * 27, Math.sin(a) * 17 + 1, -19);
-    orb.material.color.set(day ? '#ffdf9a' : '#dfe7ff'); orb.scale.setScalar(day ? 1 : .65);
-    orb.material.opacity = 1 - .92 * Math.max(wet, cover) ** 2;
+    orb.material.color.set(day ? '#ffdf9a' : '#dfe7ff'); orb.scale.setScalar(day ? 1 : .65 * festive.moon);
+    orb.material.opacity = Math.max(!day && festive.moon > 1 ? .75 : 0, 1 - .92 * Math.max(wet, cover) ** 2);
     key.position.set(-Math.cos(a) * 30, Math.sin(a) * 30 + 6, 14);
     key.color.set(day ? '#fff0d2' : '#9db4ff').lerp(new T.Color('#ff9a6a'), dusk * (day ? .7 : 0));
     key.intensity = (day ? .5 + 2.3 * light : .75) * (1 - Math.max(wet * .55, cover * .5));
@@ -397,6 +405,7 @@
       if (i < storm) c.position.x = ((c.userData.x ??= c.position.x) + u.uFlow.value * .2 + 20) % 40 - 20;
     });
     rain.visible = u.uRain.value > .01; flakes.visible = u.uFlakes.value > .01;
+    festive.tick(u.uTime.value, 1 - light);
     cups.rotation.y = u.uFlow.value * 3;
     for (const [material, colour, share] of snowy) material.color.copy(colour).lerp(snowWhite, u.uSnow.value * share);
 
