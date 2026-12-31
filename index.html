@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hanguang Yu | McGill University</title>
+  <meta name="description" content="Hanguang Yu, PhD student in Geography at McGill University, studies urban climate, weather simulation, extreme heat, and health.">
+  <meta name="theme-color" content="#101a3f">
+  <!-- Change ?v= whenever these files change, so browsers do not keep an old copy -->
+  <link rel="stylesheet" href="css/style.css?v=3db6c830">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="js/vendor/three.min.js" defer></script>
+  <script src="js/city3d.js?v=3db6c830" defer></script>
+  <script src="js/weather.js?v=3db6c830" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#home">Hanguang Yu</a>
+    <nav id="nav" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#education">Education</a>
+      <a href="#publications">Publications</a>
+      <a href="#teaching">Teaching</a>
+      <a href="#service">Service</a>
+      <a href="#life">Life</a>
+    </nav>
+    <a class="lab-logo" href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html">
+      <img src="images/RTLlogo.jpg" width="3344" height="550" alt="The Roger Tomlinson Lab for GIScience, McGill University">
+    </a>
+    <button class="menu" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- HOME -->
+  <section class="panel active" id="panel-home">
+    <div class="banner hero">
+      <div class="wrap">
+        <div>
+          <h1>Hanguang Yu</h1>
+          <p>PhD Student, Department of Geography<br>McGill University, Montreal</p>
+          <div class="links">
+            <a href="mailto:hanguang.yu@mail.mcgill.ca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zM3.5 7l8.5 6.5L20.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Email</a>
+            <a href="https://scholar.google.com/citations?user=BmtOP2IAAAAJ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 1.5 9 12 14.500 22.500 9z" fill="currentColor"/><path d="M6 12.500v4.500c1.500 1.700 3.600 2.500 6 2.500s4.500-.8 6-2.500v-4.500M21 10v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Scholar</a>
+            <a href="https://www.linkedin.com/in/hanguang-yu-b07996345"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.300 7v7.700h2.500V10zM7.550 6.200a1.450 1.450 0 1 0 0 2.900 1.450 1.450 0 0 0 0-2.900zM10.500 10v7.700H13v-4.100c0-1.100.5-1.700 1.400-1.700s1.300.6 1.300 1.700v4.100h2.500v-4.600c0-2.200-1.200-3.300-2.900-3.300-1.100 0-1.900.5-2.300 1.200V10z" fill="currentColor"/></svg>LinkedIn</a>
+            <a href="https://github.com/hanguangyyy"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+          </div>
+          <!-- Filled by js/weather.js with the forecast for the visitor's city -->
+          <section class="weather" aria-label="Weather in your city" hidden>
+            <div class="weather-now">
+              <span class="weather-icon"></span><strong class="weather-temp"></strong>
+              <div><b><span class="weather-city"></span> <span class="weather-when"></span></b><br><span class="weather-text"></span></div>
+            </div>
+            <ul class="weather-days"></ul>
+            <p class="weather-source"><span class="weather-place">City estimated from your IP by <a href="https://www.geojs.io/">GeoJS</a>.</span> Weather by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+          </section>
+        </div>
+        <p class="map-note" aria-hidden="true"><span class="readout"></span>Illustrative heat island. Click the city to plant trees.</p>
+        <!-- Controls for the 3D city, shown only when it can run -->
+        <div class="lab-controls" role="group" aria-label="Urban climate scene">
+          <div class="time"><button type="button" class="live" aria-pressed="true">Now</button><button type="button" class="play">Play day</button><output>20:00</output><input type="range" min="0" max="24" step="0.1" value="20" aria-label="Time of day"></div>
+          <div class="layers">
+            <button type="button" data-layer="uTrees" aria-pressed="false">More trees</button>
+            <button type="button" data-layer="uRoofs" aria-pressed="false">Cool roofs</button>
+            <button type="button" data-layer="uRain" aria-pressed="false">Add rain</button>
+          </div>
+          <p>Live forecast, illustrative heat island. Drag to rotate.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <section class="block about">
+        <img class="about-photo" src="images/hanguang-yu.webp" width="2000" height="1500" alt="Hanguang Yu at the Golden Gate Bridge at dusk, holding up a T-shirt printed with an earlier photo of Hanguang at the same bridge">
+        <div>
+          <h2>About</h2>
+          <p>I am a PhD student in the <strong>Department of Geography</strong> at <strong>McGill University</strong>, and a member of the <a href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html">Spatial Agents and Urban Analytics Lab (SAUAL)</a>, led by Dr. Raja Sengupta.</p>
+          <p>I study urban climate. I combine weather simulation with models of urban growth to assess how future heat will affect cities, and how they can adapt.</p>
+          <p>Before McGill, I completed my master’s at China University of Geosciences Beijing, with joint training at Tsinghua University. There I mapped local climate zones across Chinese cities and studied how urban form shapes the heat island.</p>
+          <a class="lab-card" href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html"><img src="images/RTLlogo.jpg" width="3344" height="550" alt="Visit the Roger Tomlinson Lab for GIScience"></a>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Research Interests</h2>
+        <ul class="interests">
+          <li>Urban meteorology</li>
+          <li>Weather simulation</li>
+          <li>Extreme weather resilience</li>
+          <li>Human health</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h2>Recent News</h2>
+        <ul class="list">
+          <li><time datetime="2026-10">October 2026</time><span>New paper on summer heat mitigation and equity in 4,678 residential communities in Chengdu, in <a href="https://doi.org/10.1016/j.scs.2026.107752">Sustainable Cities and Society</a>.</span></li>
+          <li><time datetime="2026-09">September 2026</time><span>New paper on rooftop photovoltaics and the urban heat island, in <a href="https://doi.org/10.1016/j.uclim.2026.103127">Urban Climate</a>.</span></li>
+          <li><time datetime="2026-09">September 2026</time><span>Joined the SMART Healthy Cities Training Platform as a doctoral trainee.</span></li>
+          <li><time datetime="2026">2026</time><span>Awarded the FRQNT Doctoral Research Scholarship and the Dan Ștefan Petrescu Fellowship.</span></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="panel" id="panel-education">
+    <div class="banner page-title"><div class="wrap"><h1>Education &amp; Appointments</h1></div></div>
+    <div class="wrap">
+      <section class="block">
+        <h2>Academic Degrees</h2>
+        <div class="entry with-logo">
+          <img class="entry-logo" src="images/mcgill-logo.png" width="653" height="157" alt="McGill University">
+          <div>
+            <div class="entry-head"><span>PhD, Department of Geography</span><span>2025 – Present</span></div>
+            <p>McGill University, Montreal, Canada</p>
+            <p class="muted">Advisor: Dr. Raja Sengupta</p>
+          </div>
+        </div>
+        <div class="entry with-logo">
+          <img class="entry-logo" src="images/cugb-logo.webp" width="1431" height="1112" alt="China University of Geosciences, Beijing">
+          <div>
+            <div class="entry-head"><span>Master of Surveying and Mapping Engineering</span><span>2022 – 2025</span></div>
+            <p>China University of Geosciences Beijing, China</p>
+            <p>Joint master’s training at Tsinghua University, China</p>
+            <p class="muted">Advisor: Dr. Chunxiao Zhang</p>
+          </div>
+        </div>
+        <div class="entry with-logo">
+          <img class="entry-logo" src="images/cugb-logo.webp" width="1431" height="1112" alt="China University of Geosciences, Beijing">
+          <div>
+            <div class="entry-head"><span>Bachelor of Geographic Information Science</span><span>2018 – 2022</span></div>
+            <p>China University of Geosciences Beijing, China</p>
+          </div>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Appointments</h2>
+        <div class="entry">
+          <div class="entry-head"><span>Doctoral Trainee</span><span>Sep 2026 – Aug 2027</span></div>
+          <p>SMART Healthy Cities Training Platform, Canada</p>
+          <p class="muted">Training and research on healthy cities, including the 12-week Methods Café course.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Quality Assurance Intern</span><span>Apr 2022 – Jul 2022</span></div>
+          <p>Advent Software (Beijing) Co., Ltd., China</p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Honours &amp; Awards</h2>
+        <div class="entry">
+          <div class="entry-head"><span>FRQNT Doctoral Research Scholarship</span><span>2026</span></div>
+          <p>Fonds de recherche du Québec – Nature et technologies</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Dan Ștefan Petrescu Fellowship</span><span>2026</span></div>
+          <p>McGill University</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Graduate Trainee Award</span><span>2026</span></div>
+          <p>SMART Healthy Cities Training Platform</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Graduate Research Enhancement and Travel Award</span><span>2026</span></div>
+          <p>McGill University</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Graduate Excellence Award</span><span>2025</span></div>
+          <p>Department of Geography, McGill University</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Excellent Master’s Thesis Award</span><span>2025</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Second Prize, Graduate Scientific Research Incentive Project</span><span>2025</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>China National Petroleum Corporation Scholarship</span><span>2023</span></div>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>First Prize Academic Scholarship for Graduates</span><span>2023</span></div>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Merit Student</span><span>2020, 2023</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Third Prize, “Internet+” Innovation and Entrepreneurship Competition</span><span>2021</span></div>
+          <p>Beijing Division, 7th China International College Students’ competition</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Most Influential Award, Innovation and Entrepreneurship Competition</span><span>2020</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Skills</h2>
+        <div class="entry">
+          <div class="entry-head"><span>Climate and spatial modelling</span></div>
+          <p>WRF, ENVI-met, Google Earth Engine, ArcGIS, QGIS, ENVI, SAGA GIS, GeoDa, Fragstats, Geodetector</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Programming</span></div>
+          <p>Python, JavaScript, MATLAB, NCL, SQL, HTML</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Machine learning</span></div>
+          <p>Random Forest, XGBoost, SHAP, neural networks</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Languages</span></div>
+          <p>Mandarin, English</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- PUBLICATIONS: copy an <article>; data-type and data-year drive the filters -->
+  <section class="panel" id="panel-publications">
+    <div class="banner page-title"><div class="wrap"><h1>Publications</h1></div></div>
+    <div class="wrap">
+      <section class="block">
+        <form class="filters" id="filters">
+          <label>Type
+            <select id="type"><option value="">All types</option><option value="journal">Journal article</option><option value="book">Book</option><option value="conference">Conference presentation</option></select>
+          </label>
+          <label>Year <select id="year"><option value="">All years</option></select></label>
+          <label>Search <input id="query" type="search" placeholder="Title, author, or venue"></label>
+        </form>
+        <p class="muted" id="count" role="status"></p>
+        <article class="entry" data-type="journal" data-year="2026">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.scs.2026.107752">Optimizing summer heat mitigation and equity in urban residential communities: threshold-based evidence from 4678 communities in Chengdu</a></span><span>2026</span></div>
+          <p>Zeng, Y., Hou, L., Tu, Y., Chen, X., Zhao, J., Xu, S., <strong>Yu, H.</strong>, Zhou, Y., Wu, S., Liu, T.</p>
+          <p class="muted"><em>Sustainable Cities and Society</em>, 149, 107752</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2026">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.uclim.2026.103127">Impacts of rooftop photovoltaics on urban heat island intensification across different provinces and urban morphologies in China based on LCZ</a></span><span>2026</span></div>
+          <p>Zhang, C., Qi, Y., <strong>Yu, H.</strong>, Yang, Y., Yu, L., Hu, Y.</p>
+          <p class="muted"><em>Urban Climate</em>, 69, 103127</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2026">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.3390/land15040618">Regulating effects of blue–green spaces on land surface temperature based on local climate zones: a case study of Suzhou (2000–2022)</a></span><span>2026</span></div>
+          <p>Liu, Y., Zhang, C., Qi, Y., <strong>Yu, H.</strong></p>
+          <p class="muted"><em>Land</em>, 15(4), 618</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2026">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.ejrh.2026.103238">Advancing hydrological prediction in South Africa with differentiable multi-source meteorological data fusion</a></span><span>2026</span></div>
+          <p>Hu, Y., Zhang, C., Li, H., Li, R., Chu, W., <strong>Yu, H.</strong></p>
+          <p class="muted"><em>Journal of Hydrology: Regional Studies</em>, 64, 103238</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2026">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.scib.2025.11.026">Dryland recovery and potential risk of grassland degradation in Three North of China</a></span><span>2026</span></div>
+          <p>Du, Z., Yu, L., Li, X., <strong>Yu, H.</strong>, Peng, D., Ma, X., Wang, H.</p>
+          <p class="muted"><em>Science Bulletin</em>, 71(6), 1322–1325</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2026">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.envsoft.2025.106712">WRF simulation knowledge sharing based on the MC-GAT model and multi-head attention mechanism: a case study in China</a></span><span>2026</span></div>
+          <p>Qi, Y., Zhang, C., <strong>Yu, H.</strong>, Wang, A., Hao, X., Yang, C., Li, R.</p>
+          <p class="muted"><em>Environmental Modelling &amp; Software</em>, 195, 106712</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2025">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.uclim.2025.102723">Spatiotemporal evolution of the cooling effect of blue-green space in different LCZs: a comparative study of Wuhan and Shanghai (2000–2022)</a></span><span>2025</span></div>
+          <p>Qi, Y., Zhang, C., Pei, S., <strong>Yu, H.</strong>, Hu, Y.</p>
+          <p class="muted"><em>Urban Climate</em>, 64, 102723</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2025">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1088/1748-9326/ae0da5">How does urbanization process affect urban heat island effect? Interpretation of 31 cities in China based on local climate zones</a></span><span>2025</span></div>
+          <p><strong>Yu, H.</strong>, Yu, L., Zhang, C., Qi, Y.</p>
+          <p class="muted"><em>Environmental Research Letters</em>, 20(11), 114013</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2025">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1038/s41597-025-04478-y">Dynamic urban morphology mapping in Chinese cities based on local climate zone approach</a></span><span>2025</span></div>
+          <p><strong>Yu, H.</strong>, Yang, Y., Zhao, J., Cai, M., Wang, R., Chen, G., Zhang, C., Yu, L.</p>
+          <p class="muted"><em>Scientific Data</em>, 12, 181</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2025">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1016/j.uclim.2024.102275">Exploration of improvement schemes for simulating LST in Beijing, China over multiple years based on LCZ</a></span><span>2025</span></div>
+          <p><strong>Yu, H.</strong>, Zhang, C., Yu, L.</p>
+          <p class="muted"><em>Urban Climate</em>, 59, 102275</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2025">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.1109/JSTARS.2024.3517837">Do different urban morphologies have consistent patterns on urban heat islands in different cities and scales? A local climate zone exploration</a></span><span>2025</span></div>
+          <p><strong>Yu, H.</strong>, Zhang, C., Yu, L.</p>
+          <p class="muted"><em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em>, 18, 2429–2443</p>
+        </article>
+        <article class="entry" data-type="journal" data-year="2023">
+          <p class="kind">Journal article</p>
+          <div class="entry-head"><span><a href="https://doi.org/10.3390/land12091673">Research on spatial–temporal characteristics and driving factors of urban development intensity for Pearl River Delta region based on Geodetector</a></span><span>2023</span></div>
+          <p><strong>Yu, H.</strong>, Liu, D., Zhang, C., Yu, L., Yang, B., Qiao, S., Wang, X.</p>
+          <p class="muted"><em>Land</em>, 12(9), 1673</p>
+        </article>
+        <article class="entry" data-type="book" data-year="2026">
+          <p class="kind">Book</p>
+          <div class="entry-head"><span>Multidimensional analysis of China’s urban thermal environment: from local climate zones to health risks</span><span>2026</span></div>
+          <p>Zhang, C., Hou, W., Wu, P., <strong>Yu, H.</strong>, Yu, L.</p>
+          <p class="muted">China Cartographic Society</p>
+        </article>
+        <article class="entry" data-type="book" data-year="2026">
+          <p class="kind">Book</p>
+          <div class="entry-head"><span>Virtual Geographic Environment Practice</span><span>2026</span></div>
+          <p>Zhang, C., Chen, M., Lv, G., Lin, H.</p>
+          <p class="muted">In press. <strong>Yu, H.</strong> contributed to Chapter 10, on simulating and analysing regional meteorological processes</p>
+        </article>
+        <article class="entry" data-type="conference" data-year="2027">
+          <p class="kind">Conference presentation</p>
+          <div class="entry-head"><span>Integrating urban growth and climate scenarios to assess future heat exposure and adaptation through multi-scale modeling</span><span>2027</span></div>
+          <p><strong>Yu, H.</strong>, Wang, C., Sengupta, R.</p>
+          <p class="muted">American Association of Geographers (AAG) Annual Meeting</p>
+        </article>
+        <article class="entry" data-type="conference" data-year="2026">
+          <p class="kind">Conference presentation</p>
+          <div class="entry-head"><span>Coupling urban growth and climate pathways to assess future heat exposure and adaptation through multi-scale modeling</span><span>2026</span></div>
+          <p><strong>Yu, H.</strong>, Wang, C., Sengupta, R.</p>
+          <p class="muted">American Geophysical Union (AGU) Annual Meeting</p>
+        </article>
+        <article class="entry" data-type="conference" data-year="2026">
+          <p class="kind">Conference presentation</p>
+          <div class="entry-head"><span>Thermal vulnerability risk and adaptability assessment of a coastal city using coupled multi-models</span><span>2026</span></div>
+          <p><strong>Yu, H.</strong>, Sengupta, R.</p>
+          <p class="muted">American Association of Geographers (AAG) Annual Meeting</p>
+        </article>
+      </section>
+    </div>
+  </section>
+
+  <!-- TEACHING -->
+  <section class="panel" id="panel-teaching">
+    <div class="banner page-title"><div class="wrap"><h1>Teaching</h1></div></div>
+    <div class="wrap">
+      <section class="block">
+        <h2>Courses</h2>
+        <div class="entry">
+          <div class="entry-head"><span>Introduction to Geo-Information Science</span><span>Fall 2026</span></div>
+          <p>Teaching Assistant, McGill University</p>
+          <p class="muted">Taught a two-week ArcGIS Pro lab module for about 150 undergraduates, graded assignments and final exams, and gave feedback to students.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Middle school subjects and geography tutoring</span><span>Apr 2019 – Mar 2022</span></div>
+          <p>Part-time Teaching Assistant and Tutor, TAL Education Group, China</p>
+          <p class="muted">Supported more than 600 students in Chinese, mathematics, English, and physics, and tutored geography one-on-one.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- SERVICE -->
+  <section class="panel" id="panel-service">
+    <div class="banner page-title"><div class="wrap"><h1>Professional Service</h1></div></div>
+    <div class="wrap">
+      <section class="block">
+        <h2>Peer Review</h2>
+        <p>Reviewer for 15 journals since 2025.</p>
+        <ul class="journals">
+          <li>Communications Earth &amp; Environment</li>
+          <li>Discover Applied Sciences</li>
+          <li>Discover Cities</li>
+          <li>Discover Environment</li>
+          <li>Discover Sustainability</li>
+          <li>Environmental Monitoring and Assessment</li>
+          <li>Humanities and Social Sciences Communications</li>
+          <li>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</li>
+          <li>Modeling Earth Systems and Environment</li>
+          <li>npj Urban Sustainability</li>
+          <li>Scientific Data</li>
+          <li>Scientific Reports</li>
+          <li>Theoretical and Applied Climatology</li>
+          <li>Urban Ecosystems</li>
+          <li>Urban Informatics</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h2>University &amp; Community</h2>
+        <div class="entry">
+          <div class="entry-head"><span>Head of the Literary Department, News Agency</span><span>Sep 2018 – Nov 2020</span></div>
+          <p>China University of Geosciences Beijing</p>
+          <p class="muted">Joined as staff and led the department from September 2019. The team published over 50 articles and reports, with more than 100,000 views.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Assistant Administrator, Academic Affairs Office</span><span>Sep 2020 – Jun 2021</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Assistant Administrator, Alumni Association</span><span>Mar 2020 – Mar 2021</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Assistant Administrator, Admissions Office</span><span>Sep 2019 – Jun 2020</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Staff, Club Management Department</span><span>Sep 2019 – Jun 2020</span></div>
+          <p>China University of Geosciences Beijing</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Team Leader, Social Practice</span><span>Jul 2019 – Aug 2019</span></div>
+          <p>China University of Geosciences Beijing</p>
+          <p class="muted">Led interviews and a site study on the future use of the World Horticultural Exposition venues.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Volunteer, Volunteer Association</span><span>Sep 2018 – Sep 2019</span></div>
+          <p>China University of Geosciences Beijing</p>
+          <p class="muted">Visited schools for children with intellectual disabilities and helped older people in the community.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- LIFE -->
+  <section class="panel" id="panel-life">
+    <div class="banner page-title"><div class="wrap"><h1>Life</h1></div></div>
+    <div class="wrap">
+      <section class="block">
+        <h2>Writing, Stage &amp; Design</h2>
+        <p>Outside research, I write poetry and fiction.</p>
+        <div class="entry">
+          <div class="entry-head"><span>Ancient Poetry Award, Beijing University Student Humanities Knowledge Competition</span><span>2022</span></div>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>First Prize, CUGB Poetry Competition</span><span>2022</span></div>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>First Prize, CUGB Creative Writing Competition</span><span>2022</span></div>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Two Second Prizes and one Third Prize, National College Digital Art and Design Awards</span><span>2021</span></div>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><span>Excellence Award, CUGB Drama Competition</span><span>2019</span></div>
+        </div>
+      </section>
+      <!-- Photos: <div class="block photos"><img class="photo" src="images/..." alt="..."></div> -->
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 Hanguang Yu</div></footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  const menu = document.querySelector('.menu');
+  const links = [...nav.querySelectorAll('a')];
+
+  const canvas = document.createElement("canvas"); // moves to the banner of the open page
+  canvas.className = "city-scene";
+  canvas.setAttribute("aria-hidden", "true");
+
+  let weather = null; // set by js/weather.js once the forecast has loaded
+  let city3d = false; // set by js/city3d.js once the 3D city is running
+
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open);
+  }
+  function showPage(event) {
+    const id = location.hash.slice(1) || 'home';
+    if (id === 'main') return; // skip link, stay on this page
+    const link = links.find(a => a.hash === '#' + id) || links[0];
+    const update = () => {
+      document.querySelectorAll(".panel").forEach(p =>
+        p.classList.toggle("active", p.id === "panel-" + link.hash.slice(1)));
+      links.forEach(a => a === link ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+      setMenu(false);
+      scrollTo(0, 0);
+      if (city3d && link.hash === "#home") canvas.remove();
+      else document.querySelector(".panel.active .banner").prepend(canvas);
+    };
+    if (event && document.startViewTransition) document.startViewTransition(update);
+    else update();
+  }
+  menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.addEventListener('click', () => setMenu(false));
+  addEventListener('hashchange', showPage);
+  showPage();
+
+  const [type, year, query] = ['type', 'year', 'query'].map(id => document.getElementById(id));
+  const papers = [...document.querySelectorAll('[data-year]')];
+  [...new Set(papers.map(p => p.dataset.year))].sort().reverse().forEach(y => year.add(new Option(y, y)));
+  function filterPapers() {
+    const q = query.value.trim().toLowerCase();
+    let shown = 0;
+    papers.forEach(p => {
+      const ok = (!type.value || p.dataset.type === type.value)
+        && (!year.value || p.dataset.year === year.value)
+        && p.textContent.toLowerCase().includes(q);
+      p.hidden = !ok;
+      shown += ok;
+    });
+    document.getElementById('count').textContent = `${shown} of ${papers.length} publications`;
+  }
+  const filters = document.getElementById('filters');
+  filters.addEventListener('input', filterPapers);
+  filters.addEventListener('submit', e => e.preventDefault());
+  filterPapers();
+
+  // Animated city in cross-section, from countryside to downtown. Illustrative only, not model output.
+  // Buildings use thermal-camera colours: they heat up by day and downtown stays warm at night.
+  // Warm air rises from the roofs, the pointer stirs it, and a click plants trees that cool nearby buildings.
+  const ctx = canvas.getContext('2d');
+  const readout = document.querySelector('.readout');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const PEAK = 7; // °C above the countryside, downtown at night
+  const THERMAL = [[36, 62, 132], [88, 66, 160], [196, 66, 122], [250, 122, 84], [255, 206, 120]]; // cool to hot
+  const pointer = { x: 0, y: 0, vx: 0, vy: 0, on: false };
+  let buildings = [], trees = [], stars = [], parks = [], air = [];
+  let hour = 20, W = 0, H = 0, ground = 0, last = 0;
+
+  const bump = d => Math.exp(-d * d);
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+  const rgb = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
+  const urban = x => clamp(bump((x / W - .66) / .17) + .3 * bump((x / W - .97) / .1));
+  const cooling = x => parks.reduce((sum, k) => sum + k.grow * bump((x - k.x) / 80), 0);
+  // Heat island strength: weakest in mid-afternoon, strongest in the small hours
+  const night = () => .7 + .3 * Math.cos((hour - 2) / 12 * Math.PI);
+  function thermal(q) {
+    const s = clamp(q) * (THERMAL.length - 1), i = Math.min(Math.floor(s), THERMAL.length - 2);
+    return mix(THERMAL[i], THERMAL[i + 1], s - i);
+  }
+
+  function skyColours(grey = 0) { // grey: 0 clear, 1 overcast
+    const light = clamp(Math.sin((hour - 6) / 12 * Math.PI) * 1.6), glow = clamp(bump((hour - 6) / 1.5) + bump((hour - 18.8) / 1.7));
+    return [mix([10, 18, 52], [20, 84, 136], light),
+      mix(mix([26, 34, 88], [40, 112, 156], light), [96, 52, 118], glow * .6),
+      mix(mix([58, 46, 112], [126, 186, 200], light), [246, 138, 104], glow * .85)]
+      .map((c, i) => rgb(mix(c, mix([[22, 28, 46], [36, 42, 64], [58, 62, 84]][i], [[58, 78, 106], [84, 106, 134], [122, 142, 164]][i], light), grey)));
+  }
+
+  function build() {
+    let seed = 11;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const tallest = Math.min(H * .36, 230);
+    ground = H - (H < 340 ? 14 : W < 700 ? 74 : 56);
+    buildings = []; trees = []; stars = []; air = []; parks = [];
+    for (const back of [true, false]) for (let x = -10; x < W;) {
+      const d = urban(x), hill = Math.abs(x / W - .37) < .09, park = Math.abs(x / W - .83) < .03;
+      const w = 15 + random() * 24;
+      if (hill || park || d < .1) {
+        if (!back) {
+          if (random() < .22 && !hill && !park) buildings.push({ x, w: 20, h: 11, d, house: true, windows: [] });
+          else if (!hill) trees.push({ x: x + 8, s: 8 + random() * 7 });
+        }
+        x += 14 + random() * (park ? 8 : 26);
+        continue;
+      }
+      const h = 14 + d ** 1.4 * tallest * (back ? .6 + .4 * random() : .25 + .5 * random());
+      const windows = [];
+      if (!back) for (let wy = 7; wy < h - 6; wy += 9) for (let wx = 4; wx < w - 5; wx += 6) if (random() < .3) windows.push([wx, wy]);
+      buildings.push({ x, w, h, d, back, windows, mast: h > tallest * .85 });
+      x += w + (back ? 4 : 2);
+    }
+    for (let n = 0; n < W / 14; n++) stars.push([random() * W, random() * H * .6, .5 + random() * .9]);
+  }
+  function drawTree(x, y, s, colour) {
+    ctx.fillStyle = 'rgba(20,28,48,.8)';
+    ctx.fillRect(x - s * .08, y - s * .8, s * .16, s * .8);
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    for (const [dx, dy, r] of [[-.32, -.95, .4], [.32, -.95, .4], [0, -1.35, .46]]) {
+      ctx.moveTo(x + dx * s + r * s, y + dy * s);
+      ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7);
+    }
+    ctx.fill();
+  }
+  function draw() {
+    if (!W || !H) return;
+    const light = clamp(Math.sin((hour - 6) / 12 * Math.PI) * 1.6);          // daylight
+    const glow = bump((hour - 6) / 1.5) + bump((hour - 18.8) / 1.7);         // dawn and dusk
+    const sun = clamp(Math.cos((hour - 14.5) / 12 * Math.PI)), N = night();  // surface heating
+
+    const sky = ctx.createLinearGradient(0, 0, 0, ground);
+    skyColours().forEach((c, i) => sky.addColorStop([0, .6, 1][i], c));
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = `rgba(255,255,255,${.75 * (1 - light) * (1 - clamp(glow) * .7)})`;
+    for (const [x, y, r] of stars) ctx.fillRect(x, y, r * 1.6, r * 1.6);
+
+    // Sun by day, moon by night, kept clear of the text at every size
+    const day = hour > 6 && hour < 18.8, f = day ? (hour - 6) / 12.8 : ((hour + 24 - 18.8) % 24) / 11.2;
+    const arc = Math.sin(f * Math.PI);
+    const [sx, sy] = W < 700 && H > 340 ? [W * (.55 + .4 * f), H * (.24 - .16 * arc)]
+      : [W * (H < 340 ? .84 + .14 * f : .58 + .4 * f), ground - arc * ground * .8];
+    ctx.fillStyle = day ? '#ffe3a3' : '#e6ecff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, day ? 20 : 12, 0, 7);
+    ctx.fill();
+
+    // Dome of warm air over downtown
+    ctx.save();
+    ctx.translate(W * .66, ground); ctx.scale(W * .3, Math.min(H * .55, 330));
+    const dome = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    dome.addColorStop(0, `rgba(255,128,92,${.55 * N})`); dome.addColorStop(1, 'rgba(255,128,92,0)');
+    ctx.fillStyle = dome; ctx.fillRect(-1, -1, 2, 1);
+    ctx.restore();
+
+    // Wooded hill, after Mount Royal
+    const leaf = mix([26, 84, 84], [62, 150, 104], light);
+    const hill = Math.min(H * .17, W * .14, 105);
+    ctx.fillStyle = rgb(mix(leaf, [24, 40, 80], .3));
+    ctx.beginPath(); ctx.moveTo(W * .24, ground);
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40;
+      ctx.lineTo(W * (.24 + .26 * u), ground - hill * Math.sin(u * Math.PI) ** 1.3 - 3 * Math.sin(i * 2.1) * Math.sin(u * Math.PI));
+    }
+    ctx.fill();
+
+    for (const b of buildings) {
+      const q = .1 + .42 * sun + b.d * (.28 + .32 * N) - .5 * cooling(b.x + b.w / 2) - (b.back ? .14 : 0);
+      const y = ground - b.h, wall = ctx.createLinearGradient(0, y, 0, ground);
+      // Roofs are hottest by day, streets at night
+      wall.addColorStop(0, rgb(thermal(q + .16 * sun - .16 * (1 - sun))));
+      wall.addColorStop(1, rgb(thermal(q - .1 * sun + .12 * (1 - sun))));
+      ctx.fillStyle = wall;
+      ctx.fillRect(b.x, y, b.w, b.h);
+      if (b.house) { ctx.beginPath(); ctx.moveTo(b.x - 3, y); ctx.lineTo(b.x + b.w / 2, y - 9); ctx.lineTo(b.x + b.w + 3, y); ctx.fill(); }
+      if (b.mast) ctx.fillRect(b.x + b.w / 2 - 1, y - 20, 2, 20);
+      ctx.fillStyle = `rgba(255,240,205,${.12 + .6 * (1 - light)})`;
+      for (const [wx, wy] of b.windows) ctx.fillRect(b.x + wx, y + wy, 2.5, 4);
+    }
+    for (const p of air) {
+      ctx.fillStyle = rgb(p.colour, .75 * Math.sin(p.age / p.life * Math.PI));
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    for (const t of trees) drawTree(t.x, ground, t.s, rgb(leaf));
+    for (const k of parks) for (let n = 0; n < 6; n++)
+      drawTree(k.x + (n - 2.5) * 15, ground, (17 + n * 7 % 11) * k.grow, rgb(mix(leaf, [150, 214, 130], .3 + n % 2 * .2)));
+    ctx.fillStyle = '#0d1633'; ctx.fillRect(0, ground, W, H - ground);
+
+    // Without a pointer on the scene, report downtown
+    const x = pointer.on ? pointer.x : W * .66;
+    const at = Math.max(0, N * PEAK * urban(x) - 3 * cooling(x));
+    const clock = `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor(hour * 6 % 6) * 10).padStart(2, '0')}`;
+    const text = `${clock}   +${at.toFixed(1)} °C ${pointer.on ? 'here' : 'downtown'}`;
+    if (readout.textContent !== text) readout.textContent = text;
+  }
+  function moveAir() {
+    const wanted = Math.min(220, W / 6), sun = clamp(Math.cos((hour - 14.5) / 12 * Math.PI));
+    for (let n = 0; n < 3 && air.length < wanted; n++) {
+      const b = buildings[Math.floor(Math.random() * buildings.length)];
+      if (!b) break;
+      const q = .3 * sun + b.d * .7 - .8 * cooling(b.x);
+      if (Math.random() < q) air.push({ x: b.x + Math.random() * b.w, y: ground - b.h, vx: 0, vy: -.3 - Math.random() * .7,
+        r: 1 + Math.random() * 2.2, age: 0, life: 90 + Math.random() * 130, colour: thermal(.55 + q * .5) });
+    }
+    for (const p of air) {
+      const near = pointer.on ? bump(Math.hypot(p.x - pointer.x, p.y - pointer.y) / 90) : 0;
+      p.vx += (.35 - p.vx) * .03 + pointer.vx * near * .05;
+      p.vy += (-.6 - p.vy) * .03 + pointer.vy * near * .05;
+      p.x += p.vx; p.y += p.vy; p.age++;
+    }
+    air = air.filter(p => p.age < p.life);
+    pointer.vx *= .85; pointer.vy *= .85;
+  }
+  new ResizeObserver(() => {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    canvas.width = W * ratio; canvas.height = H * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    build();
+    draw();
+  }).observe(canvas);
+
+  function locate(e) {
+    if (!canvas.isConnected) return null;
+    const box = canvas.getBoundingClientRect();
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    return e.target.closest?.('.banner') && x >= 0 && y >= 0 && x <= W && y <= H ? { x, y } : null;
+  }
+  addEventListener('pointermove', e => {
+    const at = e.pointerType === 'mouse' && locate(e);
+    if (at && pointer.on) { pointer.vx = at.x - pointer.x; pointer.vy = at.y - pointer.y; }
+    pointer.on = !!at;
+    if (at) Object.assign(pointer, at);
+  });
+  addEventListener('click', e => {
+    const at = locate(e);
+    if (!at || e.target.closest('a')) return;
+    parks.push({ x: at.x, grow: still.matches ? 1 : 0 });
+    if (parks.length > 10) parks.shift();
+    if (still.matches) draw();
+  });
+  requestAnimationFrame(function frame(now) {
+    requestAnimationFrame(frame);
+    if (still.matches || !canvas.isConnected || now - last < 32 || canvas.getBoundingClientRect().bottom < 0) return;
+    hour = (hour + Math.min(now - last, 100) / 2000) % 24; // one day lasts 48 seconds
+    last = now;
+    for (const k of parks) k.grow += (1 - k.grow) * .08;
+    moveAir();
+    draw();
+  });
+</script>
+</body>
+</html>
