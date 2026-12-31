@@ -7,11 +7,26 @@
   <meta name="description" content="Hanguang Yu, PhD student in Geography at McGill University, studies urban climate, weather simulation, extreme heat, and health.">
   <meta name="theme-color" content="#101a3f">
   <!-- Change ?v= whenever these files change, so browsers do not keep an old copy -->
-  <link rel="stylesheet" href="css/style.css?v=200bc413">
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="css/style.css?v=265f4449">
+  <script>
+    document.documentElement.classList.add('js');
+    // Browsers may reuse a saved copy of this page for 10 minutes. If the site has a newer one, switch to it, once.
+    async function freshen() {
+      try {
+        const page = await fetch(location.pathname + location.search, { cache: 'no-cache' });
+        const latest = page.headers.get('last-modified');
+        if (!page.ok || !latest || Date.parse(latest) - Date.parse(document.lastModified) < 1000) return;
+        if (sessionStorage.getItem('switched') === latest) return;
+        sessionStorage.setItem('switched', latest);
+        location.reload();
+      } catch { /* offline or storage unavailable: keep this copy */ }
+    }
+    freshen();
+    addEventListener('pageshow', e => { if (e.persisted) freshen(); });
+  </script>
   <script src="js/vendor/three.min.js" defer></script>
-  <script src="js/city3d.js?v=200bc413" defer></script>
-  <script src="js/weather.js?v=200bc413" defer></script>
+  <script src="js/city3d.js?v=265f4449" defer></script>
+  <script src="js/weather.js?v=265f4449" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -148,7 +163,7 @@
           <p>Advent Software (Beijing) Co., Ltd., China</p>
         </div>
       </section>
-      <section class="block">
+      <section class="block by-year">
         <h2>Honours &amp; Awards</h2>
         <div class="entry">
           <div class="entry-head"><span>FRQNT Doctoral Research Scholarship</span><span>2026</span></div>
@@ -223,7 +238,7 @@
   <section class="panel" id="panel-publications">
     <div class="banner page-title"><div class="wrap"><h1>Publications</h1></div></div>
     <div class="wrap">
-      <section class="block">
+      <section class="block by-year">
         <form class="filters" id="filters">
           <label>Type
             <select id="type"><option value="">All types</option><option value="journal">Journal article</option><option value="book">Book</option><option value="conference">Conference presentation</option></select>
@@ -487,6 +502,18 @@
   addEventListener('hashchange', showPage);
   showPage();
 
+  // In lists grouped by year, draw a line only where the year (or type of publication) changes
+  function markYears() {
+    document.querySelectorAll('.by-year').forEach(list => {
+      let last = null;
+      list.querySelectorAll('.entry:not([hidden])').forEach(entry => {
+        const key = (entry.dataset.type || '') + entry.querySelector('.entry-head').lastElementChild.textContent.slice(-4);
+        entry.classList.toggle('same-year', key === last);
+        last = key;
+      });
+    });
+  }
+
   const [type, year, query] = ['type', 'year', 'query'].map(id => document.getElementById(id));
   const papers = [...document.querySelectorAll('[data-year]')];
   [...new Set(papers.map(p => p.dataset.year))].sort().reverse().forEach(y => year.add(new Option(y, y)));
@@ -501,6 +528,7 @@
       shown += ok;
     });
     document.getElementById('count').textContent = `${shown} of ${papers.length} publications`;
+    markYears();
   }
   const filters = document.getElementById('filters');
   filters.addEventListener('input', filterPapers);

@@ -127,6 +127,9 @@ nav a[aria-current] { background: var(--field); color: #fff; }
 
 /* Entries (education, teaching, service, publications) */
 .entry { padding: 1.4rem 0; border-top: 1px solid var(--line); }
+.by-year .entry { padding: 1.7rem 0 .7rem; }
+.by-year .entry.same-year { padding-top: .7rem; border-top: 0; }
+.by-year .entry:has(+ .entry:not(.same-year)) { padding-bottom: 1.7rem; }
 .entry p { margin: .2rem 0; }
 .entry-head { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; font-weight: 650; }
 .entry-head span:first-child { transition: transform .4s var(--ease), color .3s; }
