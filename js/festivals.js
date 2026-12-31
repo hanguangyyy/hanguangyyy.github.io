@@ -85,7 +85,12 @@
         }
         mesh.instanceMatrix.needsUpdate = true;
       };
-      if (colours) for (let i = 0; i < n; i++) mesh.setColorAt(i, colour.set(colours[i % colours.length]));
+      if (colours) {
+        for (let i = 0; i < n; i++) mesh.setColorAt(i, colour.set(colours[i % colours.length]));
+        material.onBeforeCompile = s => { // glow in each copy's own colour
+          s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor;');
+        };
+      }
       mesh.frustumCulled = false; mesh.castShadow = true;
       scene.add(mesh); update(0);
       if (!still) ticks.push(update);
@@ -160,6 +165,44 @@
       swarm(under(.42, rod(.2, .2, .12)), glow(trim, .5), n, swing); swarm(under(-.42, rod(.2, .2, .12)), glow(trim, .5), n, swing);
       swarm(under(-.72, rod(.03, .09, .5, 6)), glow(trim, .5), n, swing);
     }
+    // ---- Things that drift down the river. Shapes are built with the waterline at y = 0, facing +x ----
+    function floats(n, parts, { shift = 0, size = 1, lanes = [10.2, 13.1, 11.6] } = {}) { // parts: [geometry, material, colours]
+      const place = (o, i, t) => {
+        const x = ((i + shift) / n * 41 + t * .45) % 41 - 20.5;
+        o.position.set(x, -.43 + Math.sin(t * 1.5 + i * 2 + shift) * .06, lanes[i % lanes.length]);
+        o.rotation.set(Math.sin(t * 1.2 + i) * .06, Math.sin(t * .5 + i * 1.7) * .22, Math.sin(t * 1.4 + i * 3) * .05);
+        o.scale.setScalar(size * Math.max(.001, Math.min(1, (19.6 - Math.abs(x)) / 1.2)));
+      };
+      for (const [geometry, material, colours] of parts) swarm(geometry, material, n, place, { colours });
+    }
+    const flat = (points, depth) => { // an outline in x and y, given some thickness
+      const s = new T.Shape(points.map(p => new T.Vector2(...p)));
+      return new T.ExtrudeGeometry(s, { depth, bevelEnabled: false }).translate(0, 0, -depth / 2);
+    };
+    const hull = (l, h, w) => flat([[-l * .32, -.1], [l * .32, -.1], [l * .5, h], [-l * .5, h]], w);
+    const gifts = () => {
+      const ribbon = glow('#ffffff', .4);
+      return [[cube(1, .85, 1).translate(0, .32, 0), glow('#ffffff', .35), ['#e23b3b', '#3a7de0', '#f2b632', '#9b5de0', '#2fa36b']],
+        [cube(1.04, .88, .2).translate(0, .32, 0), ribbon], [cube(.2, .88, 1.04).translate(0, .32, 0), ribbon],
+        [ball(.18, 8, 6).scale(1.5, .8, .7).translate(.2, .85, 0), ribbon], [ball(.18, 8, 6).scale(1.5, .8, .7).translate(-.2, .85, 0), ribbon]];
+    };
+    const duck = (body = '#ffd23f', head = body) => [[ball(.5).scale(1.25, .75, .9).translate(0, .2, 0), glow(body, .4)], [ball(.32).translate(.42, .78, 0), glow(head, .4)],
+      [new T.ConeGeometry(.2, .45, 8).rotateZ(1.2).translate(-.62, .38, 0), glow(body, .4)], [ball(.14, 8, 6).scale(1.5, .5, 1).translate(.78, .74, 0), glow('#ff8a2a', .5)],
+      [ball(.055, 6, 6).translate(.62, .88, .19), lambert('#17131f')], [ball(.055, 6, 6).translate(.62, .88, -.19), lambert('#17131f')]];
+    const lotus = (colour = '#ff86b0') => [[new T.ConeGeometry(.55, .45, 8).rotateX(Math.PI).translate(0, .22, 0), glow(colour, .7)], [ball(.2, 8, 8).translate(0, .5, 0), new T.MeshBasicMaterial({ color: '#ffe08a' })]];
+    const lily = () => [[new T.CylinderGeometry(.62, .62, .05, 18, 1, false, .3, 5.7), glow('#4fae5c', .25)], [ball(.24, 8, 6).scale(1, .8, 1).translate(.1, .2, 0), glow('#ffffff', .4), ['#ff9ad5', '#ffffff', '#ffd9ec']]];
+    const paperBoat = () => [[hull(1.7, .5, .6), glow('#ffffff', .35), ['#ff6f91', '#ffd76a', '#7ad7ff', '#c79bff', '#9bffb0']], [flat([[-.42, .3], [.42, .3], [0, 1.05]], .12), glow('#ffffff', .4)]];
+    const sailBoat = () => [[hull(2, .45, .7), glow('#c9563c', .3)], [rod(.04, .04, 2.1, 6).translate(0, 1.4, 0), lambert('#f1e6d2')],
+      [flat([[.1, .65], [1, .65], [.1, 2.3]], .05), glow('#ffffff', .35)], [flat([[-.1, .75], [-.8, .75], [-.1, 1.95]], .05), glow('#ffffff', .35), ['#ff8f5a', '#5ab0ff', '#ffd24d']]];
+    function leapingFish(n, colours) {
+      const leap = (o, i, t) => {
+        const life = (t * .2 + i * .381) % 1, up = life / .3;
+        if (up > 1) { o.scale.setScalar(.001); return; }
+        o.position.set(-17 + (i * 7.3 + Math.floor(t * .2 + i * .381) * 5.1) % 33 + up * 2.2, -.85 + Math.sin(up * Math.PI) * 1.9, 10.4 + (i * 1.7) % 3); o.rotation.z = Math.cos(up * Math.PI) * 1.05;
+      };
+      swarm(ball(.3, 12, 8).scale(1.9, .85, .7), glow('#ffffff', .4), n, leap, { colours });
+      swarm(new T.ConeGeometry(.3, .5, 4).scale(1, 1, .35).rotateZ(-Math.PI / 2).translate(-.7, 0, 0), glow('#ffffff', .4), n, leap, { colours });
+    }
     function tintTrees(colours) {
       const c = new T.Color();
       for (let i = 0; i < crowns.count; i++) crowns.setColorAt(i, c.set(pick(colours)));
@@ -181,7 +224,7 @@
       swarm(rod(.04, .06, .22, 5).translate(0, .72, 0), lambert('#4f7a3a'), n, (o, i) => { o.position.set(...spots[i]); o.scale.setScalar(size[i]); }, { still: true });
     }
     function rabbit(parent, scale = 1) {
-      const g = group(0, 0, 0, parent), fur = glow('#fbf8f4', .25), pink = glow('#f6a5b8', .3), dark = lambert('#2b2336');
+      const g = group(0, 0, 0, parent), fur = glow('#fbf8f4', .45), pink = glow('#f6a5b8', .3), dark = lambert('#2b2336');
       g.scale.setScalar(scale); g.rotation.y = FRONT;
       add(ball(1).scale(1, 1.1, .95), fur, 0, 1, 0, g); add(ball(.72), fur, 0, 2.45, .2, g);
       for (const s of [-1, 1]) {
@@ -193,6 +236,17 @@
       add(ball(.09), pink, 0, 2.42, .93, g); add(ball(.34), fur, 0, .7, -1, g);
       return g;
     }
+    // path(t) gives [x, y, z, heading]; the rabbit hops along it
+    const hopping = (g, path, rate = 7, height = .5) => ticks.push(t => {
+      const [x, y, z, heading] = path(t), beat = t * rate;
+      g.position.set(x, y + Math.abs(Math.sin(beat)) * height, z); g.rotation.set(-Math.sin(beat * 2) * .16, heading, 0, 'YXZ');
+    });
+    // Runs back and forth along a line, turning round at each end
+    const backAndForth = (cx, cz, dx, dz, pace, offset = 0, ground = () => 0) => t => {
+      const a = t * pace + offset, s = Math.sin(a), x = cx + dx * s, z = cz + dz * s;
+      return [x, ground(x, z), z, Math.atan2(dx, dz) + Math.PI / 2 * (1 - Math.min(1, Math.max(-1, Math.cos(a) * 4)))];
+    };
+    const around = (r, pace, offset) => t => { const a = t * pace + offset; return [Math.cos(a) * r, 0, Math.sin(a) * r, Math.atan2(-Math.sin(a) * pace, Math.cos(a) * pace)]; };
     const wingGeometry = () => { // a pair of wings; flock() flaps them by scaling the height
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute([0, 0, .3, 0, 0, -.3, 1, .35, -.1, 0, 0, .3, -1, .35, -.1, 0, 0, -.3], 3));
@@ -219,6 +273,7 @@
         sign.renderOrder = 5; // in front of passing clouds
         sign.position.set(DOWNTOWN[0], 15.6, DOWNTOWN[1]); sign.scale.set(10.5, 3.95, 1);
         scene.add(sign);
+        floats(8, [...paperBoat(), [ball(.16, 8, 8).scale(1, 1.4, 1).translate(.55, .75, 0), new T.MeshBasicMaterial({ color: '#ffd98a' })]]);
       },
       cake() {
         inPark(6.6, g => {
@@ -248,6 +303,7 @@
           const [p, x, z, r] = s[i], life = (p + t * .07) % 1;
           o.position.set(PARK[0] + x + Math.sin(t + r) * .3, 9 * (1 - life), PARK[1] + z); o.rotation.set(t * 2 + r, r, t + r);
         }, { colours: BRIGHT });
+        floats(6, gifts()); floats(6, [...duck(), [new T.ConeGeometry(.2, .5, 12).translate(.4, 1.3, 0), glow('#ffffff', .4), BRIGHT]], { shift: .5 });
       },
       spring() {
         riverLanterns('#e3262e'); fireworks(['#ff4b4b', '#ffd34d', '#ff8a3d'], 6);
@@ -275,6 +331,7 @@
           add(ball(1.5).scale(1.35, .62, .8), gold2, 0, .9, 0, g); add(ball(.85), gold2, 0, 1.75, 0, g);
           for (const s of [-1, 1]) add(ball(.8).scale(.75, 1.25, .8), gold2, s * 1.75, 1.45, 0, g).rotation.z = -s * .55;
         });
+        floats(7, lotus('#ff5a5a')); leapingFish(9, ['#ff5a2a', '#ffffff', '#ffb52e']);
       },
       lantern() {
         riverLanterns('#ff8a2a', '#ff4f4f');
@@ -283,9 +340,7 @@
           const [p, x, z, k] = s[i], life = (p + t * .022) % 1;
           o.position.set(x + Math.sin(t * .4 + i) * .8, 1 + life * 18, z); o.scale.setScalar(k * Math.min(1, life * 8, (1 - life) * 6) + .001);
         });
-        const petals = Array.from({ length: 16 }, () => [random() * 40, 10 + random() * 3.2]);
-        swarm(new T.ConeGeometry(.45, .4, 7).rotateX(Math.PI), glow('#ff86b0', .7), 16, (o, i, t) => o.position.set((petals[i][0] + t * .4) % 39 - 19.5, -.2, petals[i][1]));
-        swarm(ball(.17, 8, 8), new T.MeshBasicMaterial({ color: '#ffe08a' }), 16, (o, i, t) => o.position.set((petals[i][0] + t * .4) % 39 - 19.5, .12, petals[i][1]));
+        floats(13, lotus());
         inPark(4, g => { // a bowl of tangyuan
           const profile = [[.9, 0], [1, .25], [1.9, .8], [2.45, 1.8], [2.55, 1.85], [2.35, 1.7]].map(p => new T.Vector2(...p));
           const china = glow('#3f74d8', .25), rice = glow('#fffaf2', .4);
@@ -311,6 +366,7 @@
           const drops = [-1.1, -.2, .7].map(x => add(ball(.18, 10, 8).scale(1, 1.6, 1), drop, x, 1, .4, g));
           ticks.push(t => drops.forEach((d, i) => { d.position.y = 1.9 - ((t * .8 + i * .37) % 1) * 1.7; }));
         });
+        floats(5, sailBoat()); floats(5, [[rod(.55, .55, .35, 16).translate(0, .1, 0), glow('#ffc21f', .5)], [rod(.05, .28, 1.3, 6).translate(0, .85, 0), glow('#ff6a3d', .4)], [ball(.17, 8, 8).translate(0, 1.6, 0), new T.MeshBasicMaterial({ color: '#ff5050' })]], { shift: .5 }); // sailing boats and buoys
       },
       easter() {
         const spots = groundSpots(85), size = spots.map(() => .8 + random() * .7), tilt = spots.map(() => random() * .7 - .35);
@@ -318,7 +374,10 @@
         swarm(ball(.3).scale(1, 1.32, 1).translate(0, .34, 0), glow('#ffffff', .3), spots.length, (o, i) => egg(1, i)(o), { still: true, colours: ['#ffb3c9', '#ffe08a', '#a8e0ff', '#b9ecb0', '#d7bcff', '#ffc49a'] });
         swarm(rod(.31, .31, .1, 18).translate(0, .36, 0), glow('#ffffff', .35), spots.length, (o, i) => egg(1, i)(o), { still: true });
         inPark(5, g => {
-          rabbit(g, 1.15).position.x = -.8;
+          const big = rabbit(g, 1.15), sway = t => [-.8, 0, 0, FRONT + Math.sin(t * .8) * .5];
+          hopping(big, sway, 3, .45);
+          for (let i = 0; i < 4; i++) hopping(rabbit(g, .33 + i % 2 * .05), around(2.95, .5, i * 1.571 + i % 2 * .3), 7 + i * .4, .4);
+          for (let i = 0; i < 4; i++) hopping(rabbit(scene, .36), backAndForth(-13.5 + i * 8.9, 8.98, 3.9, .02, .5 + i * .07, i * 1.9), 7.5, .45); // along the river
           const stripes = painted(256, 256, c => {
             ['#ff9dbb', '#ffe07a', '#8fd6ff', '#c9a8ff', '#a6e59c', '#ffb07a'].forEach((k, i) => { c.fillStyle = k; c.fillRect(0, i * 43, 256, 43); });
             c.strokeStyle = '#ffffff'; c.lineWidth = 7;
@@ -327,6 +386,7 @@
           const m = lambert('#ffffff', { map: stripes, emissive: '#ffffff', emissiveMap: stripes });
           glows.push([m, .3]); add(ball(1.05, 28, 20).scale(1, 1.32, 1), m, 1.6, 1.3, .6, g).rotation.z = -.12;
         });
+        floats(6, [[ball(.5).scale(1.3, 1, 1), glow('#ffffff', .35), ['#ff9dbb', '#8fd6ff', '#ffe07a', '#c9a8ff', '#a6e59c', '#ffb07a']], [rod(.5, .5, .16, 20).rotateZ(Math.PI / 2), glow('#ffffff', .4)]]); floats(6, duck(), { shift: .5 });
       },
       earth() {
         const spots = groundSpots(150);
@@ -345,6 +405,7 @@
           ticks.push(t => { ballOfEarth.rotation.y = t * .3; });
           add(rod(.12, .12, 1.2), lambert('#7d8ab0'), 0, .6, 0, g); add(rod(1, 1.2, .25, 24), lambert('#7d8ab0'), 0, .12, 0, g);
         });
+        floats(9, lily()); leapingFish(8, ['#5ad1ff', '#ff9a5a', '#c8e6ff']);
       },
       balloons() {
         const n = 64, bunch = 18, s = Array.from({ length: n }, (_, i) => i < bunch
@@ -363,6 +424,7 @@
           add(cube(1.8, 1.3, 1.8), glow('#ff8fb8', .35), 0, .7, 0, g); add(cube(1.86, 1.34, .3), glow('#ffffff', .4), 0, .7, 0, g); add(cube(.3, 1.34, 1.86), glow('#ffffff', .4), 0, .7, 0, g);
           for (let i = 0; i < 7; i++) { const a = i * .9, w = add(rod(.015, .015, 3.4, 3), lambert('#e8edf8'), Math.cos(a) * .35, 3, Math.sin(a) * .35, g); w.rotation.set(Math.sin(a) * .22, 0, -Math.cos(a) * .22); }
         });
+        floats(5, gifts()); floats(5, [[hull(1.8, .5, .7), glow('#ff8fb8', .35)], ...[[-.4, 2.2, .1], [.1, 2.7, -.2], [.5, 2.1, .2]].flatMap(([x, y, z], k) => [[ball(.42).scale(1, 1.2, 1).translate(x, y, z), glow('#ffffff', .3), [...BRIGHT.slice(k * 2), ...BRIGHT.slice(0, k * 2)]], [rod(.015, .015, y - .7, 3).translate(x / 2, y / 2 + .1, z / 2), lambert('#e8edf8')]])], { shift: .5 });
       },
       dragonboat() {
         const hulls = [['#e23b3b', 10.3, .55], ['#f2b632', 11.7, .48], ['#2fa36b', 13.1, .6]];
@@ -392,6 +454,7 @@
             add(new T.TorusGeometry(.72, .05, 5, 3), glow('#f4e3b0', .3), 0, -.28, 0, z3).rotation.set(Math.PI / 2, 0, -Math.PI / 6);
           }
         });
+        floats(16, lily(), { size: .62, lanes: [9.55, 13.75] });
       },
       hearts() { // some of the trees grow hearts
         const parkDistance = i => Math.hypot(trees[i][0] - PARK[0], trees[i][2] - PARK[1]);
@@ -402,13 +465,22 @@
           o.position.set(x, y, z); o.scale.setScalar(k); o.rotation.y = FRONT + Math.sin(t * .6 + i) * .25;
         }, { colours: ['#ff6f91', '#ff4d6d', '#ff9bb3', '#e83e68'] });
         chosen.forEach(i => hide(crowns, i));
+        // Pairs of swans and drifting hearts
+        const feather = glow('#ffffff', .4), swan = turn => {
+          const at = g => g.translate(-1.35, 0, 0).rotateY(turn), curve = new T.CatmullRomCurve3([[.45, .25], [.9, .55], [.78, 1.05], [.85, 1.45], [1.12, 1.4]].map(([x, y]) => new T.Vector3(x, y, 0)));
+          return [[at(ball(.6).scale(1.3, .65, .85).translate(0, .2, 0)), feather], [at(new T.ConeGeometry(.3, .6, 8).rotateZ(1).translate(-.75, .45, 0)), feather], [at(new T.TubeGeometry(curve, 16, .11, 7)), feather],
+            [at(ball(.18, 10, 8).scale(1.2, 1, 1).translate(1.1, 1.4, 0)), feather], [at(new T.ConeGeometry(.08, .28, 6).rotateZ(-1.9).translate(1.34, 1.32, 0)), glow('#ff8a2a', .5)]];
+        };
+        floats(5, [...swan(0), ...swan(Math.PI)]);
+        floats(5, [[heartGeometry(.12).scale(.5, .5, .5).rotateX(-Math.PI / 2).rotateY(FRONT).translate(0, .1, 0), glow('#ff5d8a', .5)]], { shift: .5 });
       },
       midautumn() {
         result.moon = 2.7; riverLanterns('#ffa034', '#ff5a3c');
-        const top = group(HILL[0], hillHeight(...HILL) - .1, HILL[1]);
-        rabbit(top, .95);
-        trees.forEach((t, i) => { if (Math.hypot(t[0] - HILL[0], t[2] - HILL[1]) < 1.9 || (Math.hypot(t[0] - HILL[0] - 1.6, t[2] - HILL[1] - 2.2) < 1.6)) { hide(crowns, i); hide(trunks, i); } });
+        const run = [2.5, -1.75]; // across the hilltop, side on to the starting camera
+        hopping(rabbit(scene, .85), backAndForth(...HILL, ...run, .7, 0, (x, z) => hillHeight(x, z) - .1), 6, .7);
+        trees.forEach((t, i) => { const x = t[0] - HILL[0], z = t[2] - HILL[1], k = Math.max(-1, Math.min(1, (x * run[0] + z * run[1]) / 9.3)); if (Math.hypot(x - run[0] * k, z - run[1] * k) < 1.25 || Math.hypot(x - run[0] * k - .9, z - run[1] * k - 1.3) < .9) { hide(crowns, i); hide(trunks, i); } });
         inPark(4, g => { // mooncakes
+          for (let i = 0; i < 2; i++) hopping(rabbit(g, .36), around(2.95, .55, i * 3.1416), 7, .4);
           const crust = glow('#d58a3a', .3), pattern = glow('#f0b45e', .35);
           for (const [x, y, z, k] of [[-1.3, 0, .5, 1.25], [1.45, 0, .2, 1.15], [0, 1.45, .3, 1.1]]) {
             const c = group(x, y, z, g); c.scale.setScalar(k);
@@ -417,6 +489,7 @@
             for (let i = 0; i < 6; i++) add(ball(.24, 10, 6).scale(1.3, .35, .7), pattern, Math.cos(i * 1.047) * .42, 1.07, Math.sin(i * 1.047) * .42, c).rotation.y = -i * 1.047;
           }
         });
+        floats(12, lotus('#ffb14a'));
       },
       thanksgiving() {
         tintTrees(['#d9622b', '#e89a2e', '#c23b2b', '#f0be45', '#a8542c']); littlePumpkins(36);
@@ -434,6 +507,7 @@
             add(rod(.08, .08, .8, 6), gold, s * .5, .4, .1, b); add(cube(.4, .08, .6), gold, s * .5, .05, .3, b);
           }
         });
+        floats(5, [[ball(1, 18, 10).scale(1.5, .4, .5).translate(0, .1, 0), glow('#9a5a30', .3)], ...[-.65, 0, .65].map(x => [pumpkinGeometry(.36).translate(x, .62, 0), glow('#f0802a', .4)])]); floats(5, duck('#8a6a4a', '#2f8a5a'), { shift: .5 }); // canoes with pumpkins, and mallards
       },
       halloween() {
         tintTrees(['#b8562a', '#8a4a7a', '#d9822b', '#6b4a8f']); littlePumpkins(46);
@@ -446,6 +520,7 @@
           });
           const m = lambert('#ffffff', { map: face('#ee7a22', '#ffe08a'), emissive: '#ffffff', emissiveMap: face('#8f3d0c', '#ffe27a') });
           glows.push([m, 1]); g.rotation.y = FRONT;
+          floats(6, [[pumpkinGeometry(.72).rotateY(FRONT).translate(0, .4, 0), m], [rod(.06, .1, .3, 6).translate(0, 1.05, 0), lambert('#4f7a3a')]]);
           add(pumpkinGeometry(2.7), m, 0, 2.05, 0, g); add(rod(.2, .34, 1, 8), lambert('#4f7a3a'), 0, 4.5, 0, g).rotation.z = .25;
         });
         const paths = Array.from({ length: 18 }, () => [random() * 6.28, 7 + random() * 8, 8 + random() * 7, .3 + random() * .3]);
@@ -463,6 +538,7 @@
           add(ball(.1, 8, 8).scale(1.1, 1.5, 1), eye, 0, 1.05, .6, g); g.scale.setScalar(1.25);
           ticks.push(t => { g.position.set(x + Math.sin(t * .5 + k * 2) * 1.2, y + 1 + Math.sin(t * 1.4 + k) * .4, z); g.rotation.y = FRONT + Math.sin(t * .7 + k) * .4; });
         });
+        floats(6, [[hull(1.9, .5, .8), lambert('#3a2a4a')], [new T.LatheGeometry(profile, 14).scale(.75, .75, .75).translate(0, .3, 0), sheet], ...[-.16, .16].map(z => [ball(.08, 8, 6).scale(1, 1.6, 1).translate(.38, 1.35, z), eye])], { shift: .5 }); // ghosts in rowing boats
       },
       christmas() {
         result.snow = .85; result.flakes = .4;
@@ -502,6 +578,11 @@
           team.position.set(DOWNTOWN[0] - 1 + Math.cos(a) * 12, 13.2 + Math.sin(t * .9) * .5, DOWNTOWN[1] + Math.sin(a) * 8.5); facing(team, Math.sin(a) * 12, -Math.cos(a) * 8.5);
           for (const [leg, f, i] of legs) leg.rotation.z = Math.sin(t * 8 + i) * .5 * f;
         });
+        floats(6, gifts());
+        const coat = lambert('#26304a'), belly = glow('#ffffff', .4), orange = glow('#ff9a2e', .5); // penguins on ice
+        floats(6, [[rod(1.05, 1.2, .3, 7).translate(0, .06, 0), glow('#e6f6ff', .35)], [ball(.36).scale(.95, 1.35, 1).translate(0, .7, 0), coat], [ball(.3).scale(.9, 1.25, .9).translate(.11, .66, 0), belly], [ball(.25).translate(.03, 1.3, 0), coat],
+          [new T.ConeGeometry(.08, .22, 6).rotateZ(-Math.PI / 2).translate(.34, 1.28, 0), orange], [cube(.3, .06, .4).translate(.12, .24, 0), orange], [rod(.27, .27, .12, 12).translate(.02, 1.09, 0), glow('#e23b3b', .5)],
+          ...[-.12, .12].map(z => [ball(.05, 6, 6).translate(.24, 1.38, z), belly])], { shift: .5 });
       }
     };
     names.forEach(name => BUILD[name]());
