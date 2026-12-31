@@ -111,11 +111,9 @@ nav a[aria-current] { background: var(--field); color: #fff; }
   background: linear-gradient(90deg, #243e84, #5842a0 50%, #b83a6c) 0 100% / 0 100% no-repeat; transition: background-size .5s var(--ease), color .3s, padding .5s var(--ease); }
 .interests li:hover { background-size: 100% 100%; color: #fff; padding-left: 1.2rem; }
 
-.about { display: grid; grid-template-columns: 1.45fr 1fr; gap: 3.5rem; align-items: center; }
+.about { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3.5rem; align-items: start; }
 .about p { margin-top: 0; max-width: 62ch; }
 .about-photo { border-radius: 8px; }
-.lab-card { display: block; margin-top: 2rem; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); transition: transform .4s var(--ease), box-shadow .4s; }
-.lab-card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -18px #101a3f80; }
 .list { list-style: none; margin: 0; padding: 0 0 0 1.6rem; border-left: 2px solid var(--line); }
 .list li { position: relative; padding-bottom: 1.6rem; }
 .list li::before { content: ""; position: absolute; left: calc(-1.6rem - 8px); top: .45em; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--red); }
@@ -151,6 +149,7 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: .9rem; c
 
 @media (max-width: 1020px) {
   .hero.has-3d .wrap { padding-bottom: 35rem; }
+  .about { grid-template-columns: 1fr; gap: 2rem; }
   .js .menu { display: block; }
   .lab-logo { margin-left: auto; }
   .js nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: flex-start; padding: .5rem 1rem 1.2rem; background: var(--bg); box-shadow: 0 20px 30px -20px #101a3f80; }
@@ -169,8 +168,7 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: .9rem; c
   .time input { flex: 1; width: 0; min-width: 0; }
   .readout { display: block; }
   .lab-controls button { padding: .4rem .8rem; }
-  .interests, .about, .photos { grid-template-columns: 1fr; }
-  .about { gap: 2rem; }
+  .interests, .photos { grid-template-columns: 1fr; }
   .photo:first-child { grid-row: auto; }
   .journals { columns: 1; }
   .with-logo { grid-template-columns: 1fr; gap: .9rem; }
