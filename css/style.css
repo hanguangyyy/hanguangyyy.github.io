@@ -37,7 +37,7 @@ nav { display: flex; gap: .2rem; margin-left: auto; }
 nav a { text-decoration: none; font-size: clamp(.92rem, 1.4vw, 1.15rem); padding: .35rem .8rem; border-radius: 99px; transition: background .25s, color .25s; }
 nav a:hover { background: var(--tint); }
 nav a[aria-current] { background: var(--field); color: #fff; }
-.lab-logo img { width: 243px; height: 40px; border-radius: 4px; }
+.lab-logo img { width: clamp(290px, 27vw, 340px); height: auto; border-radius: 4px; }
 .menu { display: none; background: none; border: 0; padding: .6rem; cursor: pointer; }
 .menu span { display: block; width: 22px; height: 2px; margin: 5px 0; background: var(--ink); transition: transform .3s var(--ease), opacity .2s; }
 .menu[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
@@ -161,7 +161,7 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: .9rem; c
   .wrap { width: calc(100% - 2.5rem); }
   .bar { gap: .7rem; }
   .brand { font-size: 1.2rem; }
-  .lab-logo img { width: 146px; height: 24px; }
+  .lab-logo img { width: 158px; }
   .block { margin: 3.5rem 0; }
   .hero .wrap { min-height: 0; padding: 2.5rem 0 17rem; }
   .weather { padding: .9rem; }

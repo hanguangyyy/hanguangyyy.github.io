@@ -7,7 +7,7 @@
   <meta name="description" content="Hanguang Yu, PhD student in Geography at McGill University, studies urban climate, weather simulation, extreme heat, and health.">
   <meta name="theme-color" content="#101a3f">
   <!-- Change ?v= whenever these files change, so browsers do not keep an old copy -->
-  <link rel="stylesheet" href="css/style.css?v=265f4449">
+  <link rel="stylesheet" href="css/style.css?v=2d092abd">
   <script>
     document.documentElement.classList.add('js');
     // Browsers may reuse a saved copy of this page for 10 minutes. If the site has a newer one, switch to it, once.
@@ -25,8 +25,8 @@
     addEventListener('pageshow', e => { if (e.persisted) freshen(); });
   </script>
   <script src="js/vendor/three.min.js" defer></script>
-  <script src="js/city3d.js?v=265f4449" defer></script>
-  <script src="js/weather.js?v=265f4449" defer></script>
+  <script src="js/city3d.js?v=2d092abd" defer></script>
+  <script src="js/weather.js?v=2d092abd" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +42,7 @@
       <a href="#service">Service</a>
       <a href="#life">Life</a>
     </nav>
-    <a class="lab-logo" href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html">
+    <a class="lab-logo" href="https://tomlinson.lab.mcgill.ca/">
       <img src="images/RTLlogo.jpg" width="3344" height="550" alt="The Roger Tomlinson Lab for GIScience, McGill University">
     </a>
     <button class="menu" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
@@ -95,8 +95,8 @@
           <h2>About</h2>
           <p>I am a PhD student in the <strong>Department of Geography</strong> at <strong>McGill University</strong>, and a member of the <a href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html">Spatial Agents and Urban Analytics Lab (SAUAL)</a>, led by Dr. Raja Sengupta.</p>
           <p>I study urban climate. I combine weather simulation with models of urban growth to assess how future heat will affect cities, and how they can adapt.</p>
-          <p>Before McGill, I completed my master’s at China University of Geosciences Beijing, with joint training at Tsinghua University. There I mapped local climate zones across Chinese cities and studied how urban form shapes the heat island.</p>
-          <a class="lab-card" href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html"><img src="images/RTLlogo.jpg" width="3344" height="550" alt="Visit the Roger Tomlinson Lab for GIScience"></a>
+          <p>Before McGill, I completed my master’s at China University of Geosciences Beijing, in a joint program with Tsinghua University. During that time, I mapped local climate zones across Chinese cities and studied how urban form shapes the heat island.</p>
+          <a class="lab-card" href="https://tomlinson.lab.mcgill.ca/"><img src="images/RTLlogo.jpg" width="3344" height="550" alt="Visit the Roger Tomlinson Lab for GIScience"></a>
         </div>
       </section>
       <section class="block">
@@ -139,7 +139,7 @@
           <div>
             <div class="entry-head"><span>Master of Surveying and Mapping Engineering</span><span>2022 – 2025</span></div>
             <p>China University of Geosciences Beijing, China</p>
-            <p>Joint master’s training at Tsinghua University, China</p>
+            <p>Joint master’s program with Tsinghua University, China</p>
             <p class="muted">Advisor: Dr. Chunxiao Zhang</p>
           </div>
         </div>
@@ -246,77 +246,77 @@
           <label>Year <select id="year"><option value="">All years</option></select></label>
           <label>Search <input id="query" type="search" placeholder="Title, author, or venue"></label>
         </form>
-        <p class="muted" id="count" role="status"></p>
+        <p class="muted"><span id="count" role="status"></span>. * marks corresponding authors.</p>
         <article class="entry" data-type="journal" data-year="2026">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.scs.2026.107752">Optimizing summer heat mitigation and equity in urban residential communities: threshold-based evidence from 4678 communities in Chengdu</a></span><span>2026</span></div>
-          <p>Zeng, Y., Hou, L., Tu, Y., Chen, X., Zhao, J., Xu, S., <strong>Yu, H.</strong>, Zhou, Y., Wu, S., Liu, T.</p>
+          <p>Zeng, Y., Hou, L.*, Tu, Y., Chen, X., Zhao, J., Xu, S., <strong>Yu, H.</strong>, Zhou, Y., Wu, S., Liu, T.*</p>
           <p class="muted"><em>Sustainable Cities and Society</em>, 149, 107752</p>
         </article>
         <article class="entry" data-type="journal" data-year="2026">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.uclim.2026.103127">Impacts of rooftop photovoltaics on urban heat island intensification across different provinces and urban morphologies in China based on LCZ</a></span><span>2026</span></div>
-          <p>Zhang, C., Qi, Y., <strong>Yu, H.</strong>, Yang, Y., Yu, L., Hu, Y.</p>
+          <p>Zhang, C., Qi, Y., <strong>Yu, H.</strong>*, Yang, Y., Yu, L.*, Hu, Y.</p>
           <p class="muted"><em>Urban Climate</em>, 69, 103127</p>
         </article>
         <article class="entry" data-type="journal" data-year="2026">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.3390/land15040618">Regulating effects of blue–green spaces on land surface temperature based on local climate zones: a case study of Suzhou (2000–2022)</a></span><span>2026</span></div>
-          <p>Liu, Y., Zhang, C., Qi, Y., <strong>Yu, H.</strong></p>
+          <p>Liu, Y., Zhang, C., Qi, Y.*, <strong>Yu, H.</strong></p>
           <p class="muted"><em>Land</em>, 15(4), 618</p>
         </article>
         <article class="entry" data-type="journal" data-year="2026">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.ejrh.2026.103238">Advancing hydrological prediction in South Africa with differentiable multi-source meteorological data fusion</a></span><span>2026</span></div>
-          <p>Hu, Y., Zhang, C., Li, H., Li, R., Chu, W., <strong>Yu, H.</strong></p>
+          <p>Hu, Y., Zhang, C.*, Li, H., Li, R., Chu, W., <strong>Yu, H.</strong></p>
           <p class="muted"><em>Journal of Hydrology: Regional Studies</em>, 64, 103238</p>
         </article>
         <article class="entry" data-type="journal" data-year="2026">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.scib.2025.11.026">Dryland recovery and potential risk of grassland degradation in Three North of China</a></span><span>2026</span></div>
-          <p>Du, Z., Yu, L., Li, X., <strong>Yu, H.</strong>, Peng, D., Ma, X., Wang, H.</p>
+          <p>Du, Z., Yu, L.*, Li, X., <strong>Yu, H.</strong>, Peng, D., Ma, X., Wang, H.</p>
           <p class="muted"><em>Science Bulletin</em>, 71(6), 1322–1325</p>
         </article>
         <article class="entry" data-type="journal" data-year="2026">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.envsoft.2025.106712">WRF simulation knowledge sharing based on the MC-GAT model and multi-head attention mechanism: a case study in China</a></span><span>2026</span></div>
-          <p>Qi, Y., Zhang, C., <strong>Yu, H.</strong>, Wang, A., Hao, X., Yang, C., Li, R.</p>
+          <p>Qi, Y., Zhang, C.*, <strong>Yu, H.</strong>, Wang, A., Hao, X., Yang, C., Li, R.</p>
           <p class="muted"><em>Environmental Modelling &amp; Software</em>, 195, 106712</p>
         </article>
         <article class="entry" data-type="journal" data-year="2025">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.uclim.2025.102723">Spatiotemporal evolution of the cooling effect of blue-green space in different LCZs: a comparative study of Wuhan and Shanghai (2000–2022)</a></span><span>2025</span></div>
-          <p>Qi, Y., Zhang, C., Pei, S., <strong>Yu, H.</strong>, Hu, Y.</p>
+          <p>Qi, Y., Zhang, C.*, Pei, S., <strong>Yu, H.</strong>, Hu, Y.</p>
           <p class="muted"><em>Urban Climate</em>, 64, 102723</p>
         </article>
         <article class="entry" data-type="journal" data-year="2025">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1088/1748-9326/ae0da5">How does urbanization process affect urban heat island effect? Interpretation of 31 cities in China based on local climate zones</a></span><span>2025</span></div>
-          <p><strong>Yu, H.</strong>, Yu, L., Zhang, C., Qi, Y.</p>
+          <p><strong>Yu, H.</strong>, Yu, L.*, Zhang, C.*, Qi, Y.</p>
           <p class="muted"><em>Environmental Research Letters</em>, 20(11), 114013</p>
         </article>
         <article class="entry" data-type="journal" data-year="2025">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1038/s41597-025-04478-y">Dynamic urban morphology mapping in Chinese cities based on local climate zone approach</a></span><span>2025</span></div>
-          <p><strong>Yu, H.</strong>, Yang, Y., Zhao, J., Cai, M., Wang, R., Chen, G., Zhang, C., Yu, L.</p>
+          <p><strong>Yu, H.</strong>, Yang, Y., Zhao, J., Cai, M., Wang, R., Chen, G., Zhang, C.*, Yu, L.*</p>
           <p class="muted"><em>Scientific Data</em>, 12, 181</p>
         </article>
         <article class="entry" data-type="journal" data-year="2025">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1016/j.uclim.2024.102275">Exploration of improvement schemes for simulating LST in Beijing, China over multiple years based on LCZ</a></span><span>2025</span></div>
-          <p><strong>Yu, H.</strong>, Zhang, C., Yu, L.</p>
+          <p><strong>Yu, H.</strong>, Zhang, C.*, Yu, L.*</p>
           <p class="muted"><em>Urban Climate</em>, 59, 102275</p>
         </article>
         <article class="entry" data-type="journal" data-year="2025">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.1109/JSTARS.2024.3517837">Do different urban morphologies have consistent patterns on urban heat islands in different cities and scales? A local climate zone exploration</a></span><span>2025</span></div>
-          <p><strong>Yu, H.</strong>, Zhang, C., Yu, L.</p>
+          <p><strong>Yu, H.</strong>, Zhang, C.*, Yu, L.*</p>
           <p class="muted"><em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em>, 18, 2429–2443</p>
         </article>
         <article class="entry" data-type="journal" data-year="2023">
           <p class="kind">Journal article</p>
           <div class="entry-head"><span><a href="https://doi.org/10.3390/land12091673">Research on spatial–temporal characteristics and driving factors of urban development intensity for Pearl River Delta region based on Geodetector</a></span><span>2023</span></div>
-          <p><strong>Yu, H.</strong>, Liu, D., Zhang, C., Yu, L., Yang, B., Qiao, S., Wang, X.</p>
+          <p><strong>Yu, H.</strong>, Liu, D.*, Zhang, C., Yu, L., Yang, B., Qiao, S., Wang, X.</p>
           <p class="muted"><em>Land</em>, 12(9), 1673</p>
         </article>
         <article class="entry" data-type="book" data-year="2026">

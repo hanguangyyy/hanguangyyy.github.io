@@ -98,23 +98,23 @@
   // One line of advice for the next three days, most important level first, then the earliest day.
   // [icon, level (2 dangerous, 1 a change ahead, 0 steady conditions), applies to day d (i = 0 is today), text]
   const ADVICE = [
-    ['storm', 2, d => d.has(95, 99) && d.chance >= 40, (d, when) => `Thunderstorms expected ${when}. Go indoors when you hear thunder.`],
-    ['rain', 2, d => (d.has(56, 57) || d.has(66, 67)) && d.chance >= 40, (d, when) => `Freezing rain expected ${when}. Watch for icy sidewalks.`],
-    ['snow', 2, d => d.snow >= 10, (d, when) => `Heavy snow expected ${when}, about ${Math.round(d.snow)} cm. Allow extra travel time.`],
-    ['sun', 2, (d, i, days) => i === 0 && days.every(x => x.high >= 30 && x.low >= 20), () => 'Heat wave: three hot days with warm nights. Cities cool slowly, so find a cool place to rest.'],
-    ['sun', 2, d => d.feelsHigh >= 35, (d, when) => `Extreme heat ${when}, feeling like ${degrees(d.feelsHigh)}. Drink water and avoid the midday sun.`],
-    ['snow', 2, d => d.feelsLow <= -27, (d, when) => `Extreme cold ${when}, feeling like ${degrees(d.feelsLow)}. Cover exposed skin.`],
-    ['wind', 2, d => d.gust >= 70, (d, when) => `Strong winds ${when}, gusts up to ${Math.round(d.gust)} km/h. Secure loose items outside.`],
-    ['rain', 2, d => d.rain >= 25, (d, when) => `Heavy rain expected ${when}, about ${Math.round(d.rain)} mm. Watch for flooded streets.`],
-    ['cold', 1, (d, i, days) => i > 0 && days[0].mean - d.mean >= (d.high < 5 ? 4 : 6), (d, when) => `Turning colder ${when}, down to ${degrees(d.low)}. Bundle up.`],
-    ['snow', 1, d => d.snow >= 1 && d.chance >= 40, (d, when) => `Snow expected ${when}, about ${Math.round(d.snow)} cm. Wear boots with good grip.`],
-    ['rain', 1, d => d.rain >= 1 && d.chance >= 50, (d, when) => `Rain expected ${when}. Take an umbrella.`],
-    ['cold', 0, d => d.feelsLow <= -15, (d, when) => `Very cold ${when}, feeling like ${degrees(d.feelsLow)}. Wear a hat, gloves, and layers.`],
-    ['sun', 0, d => d.feelsHigh >= 30, (d, when) => `Hot ${when}, feeling like ${degrees(d.feelsHigh)}. Drink plenty of water.`],
-    ['wind', 1, d => d.gust >= 50, (d, when) => `Windy ${when}, gusts up to ${Math.round(d.gust)} km/h. Hold on to your hat.`],
-    ['fog', 1, d => d.foggy >= 3, (d, when) => `Fog expected ${when}. Take care on the roads.`],
-    ['sun', 0, d => d.uv >= 8, (d, when) => `Very strong sun ${when}, UV index ${Math.round(d.uv)}. Wear sunscreen.`],
-    ['sun', 1, (d, i, days) => i > 0 && d.mean - days[0].mean >= 6, (d, when) => `Warming up ${when}, reaching ${degrees(d.high)}.`]
+    ['storm', 2, d => d.has(95, 99) && d.chance >= 40, (d, when) => `Thunderstorms expected ${when}. If you hear it, kindly take the show indoors.`],
+    ['rain', 2, d => (d.has(56, 57) || d.has(66, 67)) && d.chance >= 40, (d, when) => `Freezing rain expected ${when}. Please walk like a penguin.`],
+    ['snow', 2, d => d.snow >= 10, (d, when) => `Heavy snow expected ${when}, about ${Math.round(d.snow)} cm. Please leave early and befriend your shovel.`],
+    ['sun', 2, (d, i, days) => i === 0 && days.every(x => x.high >= 30 && x.low >= 20), () => 'Heat wave: three hot days, and the city forgot to cool down at night. Please find some shade and rest.'],
+    ['sun', 2, d => d.feelsHigh >= 35, (d, when) => `Extreme heat ${when}, feeling like ${degrees(d.feelsHigh)}. Please drink water and let the midday sun shine without you.`],
+    ['snow', 2, d => d.feelsLow <= -27, (d, when) => `Extreme cold ${when}, feeling like ${degrees(d.feelsLow)}. Please cover up, noses included.`],
+    ['wind', 2, d => d.gust >= 70, (d, when) => `Strong winds ${when}, gusts up to ${Math.round(d.gust)} km/h. Please tie down anything that dreams of flying.`],
+    ['rain', 2, d => d.rain >= 25, (d, when) => `Heavy rain expected ${when}, about ${Math.round(d.rain)} mm. Umbrellas may file a complaint, and please avoid flooded streets.`],
+    ['cold', 1, (d, i, days) => i > 0 && days[0].mean - d.mean >= (d.high < 5 ? 4 : 6), (d, when) => `Turning colder ${when}, down to ${degrees(d.low)}. Your warmest coat would love to be invited.`],
+    ['snow', 1, d => d.snow >= 1 && d.chance >= 40, (d, when) => `Snow expected ${when}, about ${Math.round(d.snow)} cm. Good boots first, snowman second.`],
+    ['rain', 1, d => d.rain >= 1 && d.chance >= 50, (d, when) => `Rain expected ${when}. Your umbrella would like to come along, please.`],
+    ['cold', 0, d => d.feelsLow <= -15, (d, when) => `Very cold ${when}, feeling like ${degrees(d.feelsLow)}. Hat, gloves, and a hot drink are warmly recommended.`],
+    ['sun', 0, d => d.feelsHigh >= 30, (d, when) => `Hot ${when}, feeling like ${degrees(d.feelsHigh)}. Water first, ice cream a close second.`],
+    ['wind', 1, d => d.gust >= 50, (d, when) => `Windy ${when}, gusts up to ${Math.round(d.gust)} km/h. Kindly hold on to your hat, and to your hairstyle.`],
+    ['fog', 1, d => d.foggy >= 3, (d, when) => `Fog expected ${when}. The city is still there, so please go slowly.`],
+    ['sun', 0, d => d.uv >= 8, (d, when) => `Very strong sun ${when}, UV index ${Math.round(d.uv)}. Sunscreen, please. Your future self says thanks.`],
+    ['sun', 1, (d, i, days) => i > 0 && d.mean - days[0].mean >= 6, (d, when) => `Warming up ${when}, reaching ${degrees(d.high)}. Your heavy coat may request a day off.`]
   ];
   function advise({ hourly, daily }, now) {
     const days = [0, 1, 2].map(i => {
@@ -135,7 +135,7 @@
       .sort((a, b) => b.rule[1] - a.rule[1] || a.i - b.i || a.order - b.order)[0];
     if (!found) {
       const mild = days.every(d => d.high >= 15 && d.high <= 27);
-      return mild ? ['sun', 0, 'Mild and calm for the next few days. Enjoy the outdoors.'] : ['partly', 0, 'No major weather changes in the next few days.'];
+      return mild ? ['sun', 0, 'Mild and calm for the next few days. The outdoors would be delighted to see you.'] : ['partly', 0, 'No weather drama in the next few days. Please carry on.'];
     }
     const { d, i, rule } = found;
     const when = i === 0 ? (now >= 18 ? 'tonight' : 'today') : i === 1 ? 'tomorrow' : 'on ' + new Date(daily.time[i] + 'T12:00').toLocaleDateString('en', { weekday: 'long' });
