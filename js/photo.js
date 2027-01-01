@@ -60,10 +60,17 @@
     running = at !== goal;
     if (running) requestAnimationFrame(step);
   };
+  // Load and decode the second photo once, before it is needed
+  let loaded;
+  const ready = () => loaded ??= (then.loading = 'eager', then.decode());
+  new IntersectionObserver((seen, watch) => {
+    if (seen.some(s => s.isIntersecting)) { watch.disconnect(); ready().catch(() => { loaded = null; }); }
+  }, { rootMargin: '300px' }).observe(box);
+
   const go = async inside => {
     goal = inside ? 1 : 0;
     box.setAttribute('aria-pressed', !!inside);
-    if (inside) { then.loading = 'eager'; await then.decode().catch(() => { goal = 0; }); }
+    if (inside) await ready().catch(() => { goal = 0; });
     if (still.matches) { at = goal; draw(); return; }
     if (!running && at !== goal) { running = true; last = performance.now(); requestAnimationFrame(step); }
   };
