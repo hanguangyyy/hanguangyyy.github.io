@@ -77,7 +77,7 @@
     return place;
   });
   places.forEach(p => {
-    if (p.thumb) p.pin.append(Object.assign(make('img'), { src: p.thumb.thumb || p.thumb.src, alt: '', loading: 'lazy' }));
+    if (p.thumb) p.pin.append(Object.assign(make('img'), { src: p.thumb.src.replace('.webp', '-s.webp'), alt: '', loading: 'lazy' }));
     p.pin.append(make('span', '', p.city));
   });
   const arcs = stops.slice(1).map((b, i) => {
@@ -167,7 +167,7 @@
 
   /* Movement */
   let flight = 0;
-  function fly(target, to = along, time = 1700) {
+  function fly(target, to = along, time = 900) {
     cancelAnimationFrame(flight);
     target = clampView(target);
     const from = { ...view }, start = along, t0 = performance.now();
@@ -230,7 +230,11 @@
   play.addEventListener('click', () => {
     if (timer) return pause();
     play.textContent = 'Pause';
-    const next = i => { go(i); timer = setTimeout(() => i + 1 < trips.length ? next(i + 1) : pause(), 4200); };
+    const next = i => {
+      go(i);
+      (trips[i + 1]?.photos || []).slice(0, 3).forEach(p => { new Image().src = p.src; }); // ready in time for the next stop
+      timer = setTimeout(() => i + 1 < trips.length ? next(i + 1) : pause(), 2200);
+    };
     if (current === trips.length - 1) { along = 0; next(0); } else next(current + 1);
   });
   addEventListener('hashchange', pause);
