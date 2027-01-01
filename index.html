@@ -7,7 +7,7 @@
   <meta name="description" content="Hanguang Yu, PhD student in Geography at McGill University, studies urban climate, weather simulation, extreme heat, and health.">
   <meta name="theme-color" content="#101a3f">
   <!-- Change ?v= whenever these files change, so browsers do not keep an old copy -->
-  <link rel="stylesheet" href="css/style.css?v=0a35b5c9">
+  <link rel="stylesheet" href="css/style.css?v=967d9ebe">
   <script>
     document.documentElement.classList.add('js');
     // Browsers may reuse a saved copy of this page for 10 minutes. If the site has a newer one, switch to it, once.
@@ -25,9 +25,10 @@
     addEventListener('pageshow', e => { if (e.persisted) freshen(); });
   </script>
   <script src="js/vendor/three.min.js" defer></script>
-  <script src="js/festivals.js?v=0a35b5c9" defer></script>
-  <script src="js/city3d.js?v=0a35b5c9" defer></script>
-  <script src="js/weather.js?v=0a35b5c9" defer></script>
+  <script src="js/festivals.js?v=967d9ebe" defer></script>
+  <script src="js/city3d.js?v=967d9ebe" defer></script>
+  <script src="js/weather.js?v=967d9ebe" defer></script>
+  <script src="js/photo.js?v=967d9ebe" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -91,7 +92,7 @@
     </div>
     <div class="wrap">
       <section class="block about">
-        <img class="about-photo" src="images/hanguang-yu.webp" width="2000" height="1500" alt="Hanguang Yu at the Golden Gate Bridge at dusk, holding up a T-shirt printed with an earlier photo of Hanguang at the same bridge">
+        <button class="about-photo" type="button" aria-pressed="false"><span class="frame"><img src="images/hanguang-yu.webp" width="2000" height="1500" alt="Hanguang Yu at the Golden Gate Bridge at dusk, holding up a T-shirt printed with an earlier photo of Hanguang at the same bridge"><img src="images/hanguang-yu-2.jpg" width="1500" height="2000" loading="lazy" alt="The photo on the T-shirt: Hanguang Yu by the same bridge on a clear day"></span></button>
         <div>
           <h2>About</h2>
           <p>I am a PhD student in the <strong>Department of Geography</strong> at <strong>McGill University</strong>, and a member of the <a href="https://tomlinson.lab.mcgill.ca/Sengupta/index.html">Spatial Agents and Urban Analytics Lab (SAUAL)</a>, led by Dr. Raja Sengupta.</p>
