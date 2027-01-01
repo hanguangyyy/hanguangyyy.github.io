@@ -68,7 +68,8 @@
       const place = { ...trip, xy: project(trip.lon, trip.lat), pin, visits: [] };
       pin.addEventListener('click', () => {
         // Clicking again walks through the visits to the same city
-        const v = place.visits;
+        pause();
+        const v = place.visits.filter(n => n <= current);
         go(v.includes(current) ? v[(v.indexOf(current) + 1) % v.length] : v[v.length - 1]);
       });
       box.append(pin);
@@ -90,7 +91,8 @@
   });
 
   /* Camera */
-  let W = 0, H = 0, view = { x: MW / 2, y: MH / 2, k: 1 }, current = trips.length - 1, along = current, moved = false;
+  let W = 0, H = 0, view = { x: MW / 2, y: MH / 2, k: 1 }, current = still.matches ? trips.length - 1 : 0, along = current, moved = false;
+  const reached = p => p.visits[0] <= along + .03; // the map only shows where the journey has been so far
   const clampView = v => {
     const k = Math.min(14, Math.max(1, v.k)), w = MW / k / 2, h = H / W * w;
     const hold = (c, half, size) => half * 2 >= size ? size / 2 : Math.min(size - half, Math.max(half, c));
@@ -105,7 +107,7 @@
     return clampView({ x: (a + b) / 2, y: (c + d) / 2 - 30 / (W / MW * k), k });
   };
   const everywhere = () => W < 600 ? fit([...places.values()].map(p => p.xy), 3) : clampView({ x: MW / 2, y: MH / 2, k: 1 });
-  const closeUp = i => fit([stops[i].xy], W < 600 ? 4.5 : 3.2);
+  const closeUp = i => fit([stops[i].xy], W < 600 ? 8 : 5.5);
 
   const css = getComputedStyle(document.documentElement);
   const red = css.getPropertyValue('--red').trim(), sea = css.getPropertyValue('--tint').trim();
@@ -135,9 +137,9 @@
       if (done) trace(0, done);
       ctx.lineWidth = 2; ctx.strokeStyle = red;
       if (done) trace(0, done);
-      if (done < 1) { ctx.setLineDash([1, 7]); ctx.strokeStyle = '#8794a8'; trace(done, 1); ctx.setLineDash([]); }
     });
     places.forEach(p => {
+      if (!reached(p)) return;
       const [x, y] = at(p.xy), night = dark(height(p.lat, p.lon));
       if (night > .05) { // after dark the cities light up
         const glow = ctx.createRadialGradient(x, y, 0, x, y, 26);
@@ -160,7 +162,7 @@
     [...places.values()].sort((a, b) => (b === stops[current]) - (a === stops[current]) || !!b.thumb - !!a.thumb).forEach(p => {
       const [x, y] = at(p.xy), w = p.w ||= p.pin.offsetWidth, h = p.h ||= p.pin.offsetHeight;
       const l = Math.min(W - w - 4, Math.max(4, x - w / 2)), below = y - h - 13 < 4, t = below ? y + 13 : y - h - 13;
-      const shown = x > -5 && x < W + 5 && y > -5 && y < H + 5
+      const shown = reached(p) && x > -5 && x < W + 5 && y > -5 && y < H + 5
         && !taken.some(r => l < r[0] + r[2] + 4 && r[0] < l + w + 4 && t < r[1] + r[3] + 4 && r[1] < t + h + 4);
       if (shown) taken.push([l, t, w, h]);
       p.pin.style.transform = `translate(${l}px, ${t}px)`;
@@ -170,18 +172,21 @@
 
   /* Movement */
   let flight = 0;
-  function fly(target, to = along, time = 450) {
+  function fly(target, to = along, time = 450, arc) {
     cancelAnimationFrame(flight);
     target = clampView(target);
     const from = { ...view }, start = along, t0 = performance.now();
     if (still.matches || !W) { view = target; along = to; draw(); return; }
     // Long trips pull back far enough to see both ends
     const both = fit([[from.x, from.y], [target.x, target.y]]).k;
-    const rise = Math.max(0, Math.log(Math.sqrt(from.k * target.k) / both));
+    const rise = Math.max(0, Math.log(Math.sqrt(from.k * target.k) / both)) * (arc ? .5 : 1);
+    const [a, b] = arc ? [arc(0), arc(1)] : [];
     const step = now => {
       const p = Math.min(1, Math.max(0, (now - t0) / time)), e = p * p * (3 - 2 * p);
+      // On a leg of the journey the camera stays with the moving dot
+      const [dx, dy] = arc ? arc(e).map((v, n) => v - a[n] - (b[n] - a[n]) * e) : [0, 0];
       view = clampView({
-        x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e,
+        x: from.x + (target.x - from.x) * e + dx, y: from.y + (target.y - from.y) * e + dy,
         k: Math.exp(Math.log(from.k) * (1 - e) + Math.log(target.k) * e - rise * Math.sin(Math.PI * p)),
       });
       along = start + (to - start) * e;
@@ -226,20 +231,41 @@
     });
     stop.append(wall);
   }
-  function go(i) { moved = true; show(i); fly(closeUp(i), i); }
+  // Returns how long the move takes: a little longer across an ocean
+  function go(i) {
+    const from = stops[current].xy, next = i === current + 1 && along === current;
+    const time = 450 + Math.min(450, Math.hypot(stops[i].xy[0] - from[0], stops[i].xy[1] - from[1]));
+    moved = true; show(i); fly(closeUp(i), i, time, next && arcs[current - 1]);
+    return time;
+  }
 
   let timer = 0;
   function pause() { clearTimeout(timer); timer = 0; play.textContent = 'Play the journey'; }
-  play.addEventListener('click', () => {
-    if (timer) return pause();
+  function start(i) {
+    if (!i) along = 0;
     play.textContent = 'Pause';
     const next = i => {
-      go(i);
+      const time = go(i);
       (trips[i + 1]?.photos || []).slice(0, 3).forEach(p => { new Image().src = sized(p.src, 'm'); }); // ready in time for the next stop
-      timer = setTimeout(() => i + 1 < trips.length ? next(i + 1) : pause(), 1100);
+      const tick = () => {
+        if (document.hidden) timer = setTimeout(tick, 500);
+        else if (i + 1 < trips.length) next(i + 1);
+        else { pause(); moved = false; fly(everywhere(), current, 1200); } // the whole journey at the end
+      };
+      timer = setTimeout(tick, time + 650);
     };
-    if (current === trips.length - 1) { along = 0; next(0); } else next(current + 1);
-  });
+    next(i);
+  }
+  const resume = () => start(current === trips.length - 1 ? 0 : current + 1);
+  play.addEventListener('click', () => timer ? pause() : resume());
+  // Plays by itself while the map is in view, until the visitor takes over
+  let seen = false, begun = false;
+  new IntersectionObserver(([e]) => {
+    if (e.intersectionRatio >= .3) {
+      if (!seen && !still.matches) begun ? resume() : start(0);
+      seen = begun = true;
+    } else if (timer || !box.clientWidth) { pause(); seen = false; }
+  }, { threshold: [0, .3] }).observe(box);
   addEventListener('hashchange', pause);
 
   /* Map controls: buttons, and dragging sideways */
@@ -268,6 +294,7 @@
     big.style.setProperty('--ratio', width / height);
   };
   function look(photos, n) {
+    pause();
     album = photos; shown = n; turn(0);
     viewer.classList.toggle('single', photos.length < 2);
     viewer.showModal();
@@ -286,7 +313,7 @@
     const dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = W * dpr; canvas.height = H * dpr;
     places.forEach(p => { p.w = p.h = 0; });
-    view = fresh || !moved ? everywhere() : clampView(view);
+    view = fresh && !still.matches ? closeUp(current) : fresh || !moved ? everywhere() : clampView(view);
     if (fresh) show(current);
     draw();
   }).observe(box);
