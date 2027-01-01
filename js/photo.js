@@ -78,6 +78,12 @@
   let pointer = '';
   box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') go(true); });
   box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') go(false); });
+  const tease = box.querySelector('.tease');
+  box.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = box.getBoundingClientRect();
+    tease.style.transform = `translate(${Math.min(e.clientX - r.left + 20, r.width - tease.offsetWidth - 8)}px, ${e.clientY - r.top + 20}px)`;
+  });
   box.addEventListener('pointerdown', e => { pointer = e.pointerType; });
   // Mouse users already have the hover; taps and the keyboard switch back and forth
   box.addEventListener('click', e => { if (e.detail === 0 || pointer !== 'mouse') go(!goal); });

@@ -1,0 +1,287 @@
+// Life page: a world map with live day and night, the journey drawn city by city, a timeline and photos.
+// The places are in js/trips.js.
+(() => {
+  const root = document.getElementById('travel'), trips = window.TRIPS;
+  if (!root || !trips?.length || !window.LAND) return;
+  const $ = s => root.querySelector(s);
+  const box = $('.map'), canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const line = $('.timeline'), stop = $('.stop'), play = $('.play');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
+
+  /* Projection: Equal Earth centred on 155°E, so the Pacific is in the middle. The map is 1000 x 434.8 units. */
+  const RAD = Math.PI / 180, M = Math.sqrt(3) / 2, A = [1.340264, -.081106, .000893, .003796];
+  const SCALE = 184.7315677, TOP = 1.3067131, CENTRE = 155, MW = 1000, MH = 434.8;
+  const wrap = d => ((d + 180) % 360 + 360) % 360 - 180;
+  const rowY = t => { const u = t * t, v = u ** 3; return t * (A[0] + A[1] * u + v * (A[2] + A[3] * u)); };
+  const rowX = t => { const u = t * t, v = u ** 3; return Math.cos(t) / (M * (A[0] + 3 * A[1] * u + v * (7 * A[2] + 9 * A[3] * u))); };
+  const project = (lon, lat) => {
+    const t = Math.asin(M * Math.sin(lat * RAD));
+    return [MW / 2 + wrap(lon - CENTRE) * RAD * rowX(t) * SCALE, (TOP - rowY(t)) * SCALE];
+  };
+  // Parametric angle for a height on the map
+  const angle = y => { const g = TOP - y / SCALE; let t = g / 1.3; for (let i = 0; i < 6; i++) t -= (rowY(t) - g) * rowX(t) * M / Math.cos(t); return t; };
+
+  const land = new Path2D();
+  land.addPath(new Path2D(window.LAND), new DOMMatrix().scale(.1));
+  const globe = new Path2D(), grid = new Path2D();
+  const edge = [];
+  for (let y = 0; y <= MH; y += 4) edge.push([Math.PI * rowX(angle(y)) * SCALE, y]);
+  edge.forEach(([x, y]) => globe.lineTo(MW / 2 - x, y));
+  edge.reverse().forEach(([x, y]) => globe.lineTo(MW / 2 + x, y));
+  globe.closePath();
+  for (let lon = -150; lon <= 150; lon += 30) for (let lat = -57, n = 0; lat <= 84; lat += 3, n++) grid[n ? 'lineTo' : 'moveTo'](...project(CENTRE + lon, lat));
+  for (let lat = -30; lat <= 60; lat += 30) { const [x, y] = project(CENTRE + 179.99, lat); grid.moveTo(MW - x, y); grid.lineTo(x, y); }
+
+  /* Sun and night */
+  let sunLat = 0, sunLon = 0;
+  const shade = document.createElement('canvas');
+  shade.width = 250; shade.height = 109;
+  const height = (lat, lon) => Math.asin(Math.sin(lat * RAD) * Math.sin(sunLat) + Math.cos(lat * RAD) * Math.cos(sunLat) * Math.cos((lon - sunLon) * RAD)) / RAD;
+  const dark = h => { const v = Math.min(1, Math.max(0, (2 - h) / 16)); return v * v * (3 - 2 * v); };
+  function daylight() {
+    const n = Date.now() / 864e5 - 10957.5, g = (357.528 + .9856003 * n) * RAD;
+    const l = (280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * RAD, tilt = 23.439 * RAD;
+    sunLat = Math.asin(Math.sin(tilt) * Math.sin(l));
+    sunLon = wrap(Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l)) / RAD - (280.46061837 + 360.98564736629 * n));
+    const g2 = shade.getContext('2d'), img = g2.createImageData(shade.width, shade.height);
+    for (let j = 0; j < shade.height; j++) {
+      const t = angle((j + .5) / shade.height * MH), lat = Math.asin(Math.min(1, Math.sin(t) / M)) / RAD, r = rowX(t) * SCALE * RAD;
+      for (let i = 0; i < shade.width; i++) {
+        const lon = ((i + .5) / shade.width - .5) * MW / r;
+        img.data.set([16, 26, 63, dark(height(lat, CENTRE + lon)) * 185], (j * shade.width + i) * 4);
+      }
+    }
+    g2.putImageData(img, 0, 0);
+  }
+
+  /* Places: one pin per city, however often it was visited */
+  const places = new Map();
+  const stops = trips.map((trip, i) => {
+    const key = trip.city + '|' + trip.country;
+    if (!places.has(key)) {
+      const pin = make('button', 'pin');
+      pin.type = 'button';
+      const place = { ...trip, xy: project(trip.lon, trip.lat), pin, visits: [] };
+      pin.addEventListener('click', () => {
+        // Clicking again walks through the visits to the same city
+        const v = place.visits;
+        go(v.includes(current) ? v[(v.indexOf(current) + 1) % v.length] : v[v.length - 1]);
+      });
+      box.append(pin);
+      places.set(key, place);
+    }
+    const place = places.get(key);
+    place.visits.push(i);
+    place.thumb ||= trip.photos?.[0];
+    return place;
+  });
+  places.forEach(p => {
+    if (p.thumb) p.pin.append(Object.assign(make('img'), { src: p.thumb.thumb || p.thumb.src, alt: '', loading: 'lazy' }));
+    p.pin.append(make('span', '', p.city));
+  });
+  const arcs = stops.slice(1).map((b, i) => {
+    const [x0, y0] = stops[i].xy, [x1, y1] = b.xy, d = Math.hypot(x1 - x0, y1 - y0);
+    const cx = (x0 + x1) / 2, cy = Math.max(6, (y0 + y1) / 2 - d * .3);
+    return t => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1];
+  });
+
+  /* Camera */
+  let W = 0, H = 0, view = { x: MW / 2, y: MH / 2, k: 1 }, current = trips.length - 1, along = current, moved = false;
+  const clampView = v => {
+    const k = Math.min(14, Math.max(1, v.k)), w = MW / k / 2, h = H / W * w;
+    const hold = (c, half, size) => half * 2 >= size ? size / 2 : Math.min(size - half, Math.max(half, c));
+    return { k, x: hold(v.x, w, MW), y: hold(v.y, h, MH) };
+  };
+  // The view that shows all the given points, with room for pins
+  const fit = (points, most = 14) => {
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    const a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
+    const s = Math.min((W - 110) / Math.max(1, b - a), (H - 150) / Math.max(1, d - c));
+    const k = Math.min(most, Math.max(1, s * MW / W));
+    return clampView({ x: (a + b) / 2, y: (c + d) / 2 - 30 / (W / MW * k), k });
+  };
+  const everywhere = () => W < 600 ? fit([...places.values()].map(p => p.xy), 3) : clampView({ x: MW / 2, y: MH / 2, k: 1 });
+  const closeUp = i => fit([stops[i].xy], W < 600 ? 4.5 : 3.2);
+
+  const css = getComputedStyle(document.documentElement);
+  const red = css.getPropertyValue('--red').trim(), sea = css.getPropertyValue('--tint').trim();
+  function draw() {
+    if (!W) return;
+    const dpr = canvas.width / W, s = W / MW * view.k, ox = W / 2 - view.x * s, oy = H / 2 - view.y * s;
+    const at = ([x, y]) => [x * s + ox, y * s + oy];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+    ctx.fillStyle = sea; ctx.fill(globe);
+    ctx.lineWidth = .8 / s; ctx.strokeStyle = '#c9d8e0'; ctx.stroke(grid);
+    ctx.fillStyle = '#9fb8a9'; ctx.fill(land);
+    ctx.strokeStyle = '#86a294'; ctx.stroke(land);
+    ctx.save(); ctx.clip(globe); ctx.drawImage(shade, 0, 0, MW, MH); ctx.restore();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    arcs.forEach((arc, i) => {
+      const trace = (from, to) => {
+        ctx.beginPath();
+        for (let n = 0; n <= 40; n++) ctx.lineTo(...at(arc(from + (to - from) * n / 40)));
+        ctx.stroke();
+      };
+      const done = Math.min(1, Math.max(0, along - i));
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff';
+      if (done) trace(0, done);
+      ctx.lineWidth = 2; ctx.strokeStyle = red;
+      if (done) trace(0, done);
+      if (done < 1) { ctx.setLineDash([1, 7]); ctx.strokeStyle = '#8794a8'; trace(done, 1); ctx.setLineDash([]); }
+    });
+    places.forEach(p => {
+      const [x, y] = at(p.xy), night = dark(height(p.lat, p.lon));
+      if (night > .05) { // after dark the cities light up
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, 26);
+        glow.addColorStop(0, `rgba(255,206,120,${.85 * night})`); glow.addColorStop(1, 'rgba(255,160,90,0)');
+        ctx.fillStyle = glow; ctx.fillRect(x - 26, y - 26, 52, 52);
+      }
+      const on = p === stops[current];
+      ctx.beginPath(); ctx.arc(x, y, on ? 7 : 5, 0, 7);
+      ctx.fillStyle = on ? red : '#fff'; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = on ? '#fff' : red; ctx.stroke();
+    });
+    const leg = Math.floor(along), part = along - leg;
+    if (part > .001 && arcs[leg]) {
+      const [x, y] = at(arcs[leg](part));
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = red; ctx.stroke();
+    }
+
+    // Pins: where two would overlap, only the more important one shows
+    const taken = [];
+    [...places.values()].sort((a, b) => (b === stops[current]) - (a === stops[current]) || !!b.thumb - !!a.thumb).forEach(p => {
+      const [x, y] = at(p.xy), w = p.w ||= p.pin.offsetWidth, h = p.h ||= p.pin.offsetHeight;
+      const l = Math.min(W - w - 4, Math.max(4, x - w / 2)), below = y - h - 13 < 4, t = below ? y + 13 : y - h - 13;
+      const shown = x > -5 && x < W + 5 && y > -5 && y < H + 5
+        && !taken.some(r => l < r[0] + r[2] + 4 && r[0] < l + w + 4 && t < r[1] + r[3] + 4 && r[1] < t + h + 4);
+      if (shown) taken.push([l, t, w, h]);
+      p.pin.style.transform = `translate(${l}px, ${t}px)`;
+      p.pin.classList.toggle('off', !shown);
+    });
+  }
+
+  /* Movement */
+  let flight = 0;
+  function fly(target, to = along, time = 1700) {
+    cancelAnimationFrame(flight);
+    target = clampView(target);
+    const from = { ...view }, start = along, t0 = performance.now();
+    if (still.matches || !W) { view = target; along = to; draw(); return; }
+    // Long trips pull back far enough to see both ends
+    const both = fit([[from.x, from.y], [target.x, target.y]]).k;
+    const rise = Math.max(0, Math.log(Math.sqrt(from.k * target.k) / both));
+    const step = now => {
+      const p = Math.min(1, Math.max(0, (now - t0) / time)), e = p * p * (3 - 2 * p);
+      view = clampView({
+        x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e,
+        k: Math.exp(Math.log(from.k) * (1 - e) + Math.log(target.k) * e - rise * Math.sin(Math.PI * p)),
+      });
+      along = start + (to - start) * e;
+      draw();
+      if (p < 1) flight = requestAnimationFrame(step);
+    };
+    flight = requestAnimationFrame(step);
+  }
+
+  /* Timeline and the open stop */
+  const marks = trips.map((trip, i) => {
+    const item = make('li'), button = make('button');
+    button.type = 'button';
+    button.append(make('time', '', trip.date || '\u00a0'), make('i'), make('strong', '', trip.city));
+    button.addEventListener('click', () => { pause(); go(i); });
+    item.append(button); line.append(item);
+    return button;
+  });
+  function show(i) {
+    const trip = trips[i], photos = trip.photos || [];
+    current = i;
+    marks.forEach((m, n) => { m.classList.toggle('past', n <= i); n === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current'); });
+    const m = marks[i].parentNode;
+    line.scrollTo({ left: m.offsetLeft - (line.clientWidth - m.offsetWidth) / 2, behavior: still.matches ? 'auto' : 'smooth' });
+    places.forEach(p => p.pin.classList.toggle('on', p === stops[i]));
+
+    const now = trip.zone && new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: trip.zone }).format();
+    stop.replaceChildren(
+      make('h2', '', trip.city),
+      make('p', 'muted', [trip.country, trip.date, now && `${now} there now`].filter(Boolean).join(', ')));
+    if (trip.note) stop.append(make('p', '', trip.note));
+    if (!photos.length) { stop.append(make('p', 'muted', 'Photos are on their way.')); return; }
+    const wall = make('div', 'wall');
+    photos.forEach((photo, n) => {
+      const open = make('button');
+      open.type = 'button';
+      open.style.setProperty('--ratio', photo.width / photo.height);
+      const { src, alt = `${trip.city}, photo ${n + 1}`, width, height } = photo;
+      open.append(Object.assign(make('img'), { src, alt, width, height, loading: 'lazy' }));
+      open.addEventListener('click', () => look(photos, n));
+      wall.append(open);
+    });
+    stop.append(wall);
+  }
+  function go(i) { moved = true; show(i); fly(closeUp(i), i); }
+
+  let timer = 0;
+  function pause() { clearTimeout(timer); timer = 0; play.textContent = 'Play the journey'; }
+  play.addEventListener('click', () => {
+    if (timer) return pause();
+    play.textContent = 'Pause';
+    const next = i => { go(i); timer = setTimeout(() => i + 1 < trips.length ? next(i + 1) : pause(), 4200); };
+    if (current === trips.length - 1) { along = 0; next(0); } else next(current + 1);
+  });
+  addEventListener('hashchange', pause);
+
+  /* Map controls: buttons, and dragging sideways */
+  const zoom = f => { moved = true; fly({ ...view, k: view.k * f }, current, 350); };
+  $('.in').addEventListener('click', () => zoom(1.7));
+  $('.out').addEventListener('click', () => zoom(1 / 1.7));
+  $('.world').addEventListener('click', () => { pause(); moved = false; fly(everywhere(), current, 1000); });
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { pause(); cancelAnimationFrame(flight); along = current; drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const s = W / MW * view.k;
+    view = clampView({ k: view.k, x: view.x - (e.clientX - drag[0]) / s, y: view.y - (e.clientY - drag[1]) / s });
+    drag = [e.clientX, e.clientY]; moved = true;
+    draw();
+  });
+  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { drag = null; }));
+
+  /* A photo on its own */
+  const viewer = $('dialog'), big = viewer.querySelector('img');
+  let album = [], shown = 0;
+  const turn = d => {
+    shown = (shown + d + album.length) % album.length;
+    const { src, alt = '', width, height } = album[shown];
+    Object.assign(big, { src, alt, width, height });
+    big.style.setProperty('--ratio', width / height);
+  };
+  function look(photos, n) {
+    album = photos; shown = n; turn(0);
+    viewer.classList.toggle('single', photos.length < 2);
+    viewer.showModal();
+  }
+  viewer.querySelector('.prev').addEventListener('click', () => turn(-1));
+  viewer.querySelector('.next').addEventListener('click', () => turn(1));
+  viewer.addEventListener('click', e => { if (!e.target.closest('.prev, .next')) viewer.close(); });
+  viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
+
+  daylight();
+  show(current);
+  new ResizeObserver(() => {
+    if (!box.clientWidth) return pause(); // another page is open
+    const fresh = !W;
+    W = box.clientWidth; H = box.clientHeight;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    places.forEach(p => { p.w = p.h = 0; });
+    view = fresh || !moved ? everywhere() : clampView(view);
+    if (fresh) show(current);
+    draw();
+  }).observe(box);
+  setInterval(() => { if (box.clientWidth) { daylight(); draw(); } }, 60000);
+})();
