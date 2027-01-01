@@ -157,16 +157,14 @@
       ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = red; ctx.stroke();
     }
 
-    // Pins: where two would overlap, only the more important one shows
-    const taken = [];
-    [...places.values()].sort((a, b) => (b === stops[current]) - (a === stops[current]) || !!b.thumb - !!a.thumb).forEach(p => {
-      const [x, y] = at(p.xy), w = p.w ||= p.pin.offsetWidth, h = p.h ||= p.pin.offsetHeight;
-      const l = Math.min(W - w - 4, Math.max(4, x - w / 2)), below = y - h - 13 < 4, t = below ? y + 13 : y - h - 13;
-      const shown = reached(p) && x > -5 && x < W + 5 && y > -5 && y < H + 5
-        && !taken.some(r => l < r[0] + r[2] + 4 && r[0] < l + w + 4 && t < r[1] + r[3] + 4 && r[1] < t + h + 4);
-      if (shown) taken.push([l, t, w, h]);
-      p.pin.style.transform = `translate(${l}px, ${t}px)`;
+    // Only the current city shows its photo; the ones before stay as dots
+    places.forEach(p => {
+      const shown = p === stops[current] && reached(p);
       p.pin.classList.toggle('off', !shown);
+      if (!shown) return;
+      const [x, y] = at(p.xy), w = p.w ||= p.pin.offsetWidth, h = p.h ||= p.pin.offsetHeight;
+      const l = Math.min(W - w - 4, Math.max(4, x - w / 2)), t = y - h - 13 < 4 ? y + 13 : y - h - 13;
+      p.pin.style.transform = `translate(${l}px, ${t}px)`;
     });
   }
 
@@ -273,14 +271,23 @@
   $('.in').addEventListener('click', () => zoom(1.7));
   $('.out').addEventListener('click', () => zoom(1 / 1.7));
   $('.world').addEventListener('click', () => { pause(); moved = false; fly(everywhere(), current, 1000); });
-  let drag = null;
-  canvas.addEventListener('pointerdown', e => { pause(); cancelAnimationFrame(flight); along = current; drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  let drag = null, press = null;
+  // The city whose dot is under the pointer
+  const dotAt = e => {
+    const r = canvas.getBoundingClientRect(), s = W / MW * view.k;
+    const far = p => Math.hypot((p.xy[0] - view.x) * s + W / 2 - e.clientX + r.left, (p.xy[1] - view.y) * s + H / 2 - e.clientY + r.top);
+    return [...places.values()].filter(p => reached(p) && far(p) < 16).sort((a, b) => far(a) - far(b))[0];
+  };
+  canvas.addEventListener('pointerdown', e => { pause(); cancelAnimationFrame(flight); along = current; drag = press = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
-    if (!drag) return;
+    if (!drag) { canvas.style.cursor = dotAt(e) ? 'pointer' : ''; return; }
     const s = W / MW * view.k;
     view = clampView({ k: view.k, x: view.x - (e.clientX - drag[0]) / s, y: view.y - (e.clientY - drag[1]) / s });
     drag = [e.clientX, e.clientY]; moved = true;
     draw();
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 6) dotAt(e)?.pin.click();
   });
   ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { drag = null; }));
 
