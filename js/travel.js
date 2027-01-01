@@ -9,6 +9,9 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
 
+  // Each photo comes in three sizes: -s for the map, -m for the wall, and the full one when opened
+  const sized = (src, size) => src.replace('.webp', `-${size}.webp`);
+
   /* Projection: Equal Earth centred on 155°E, so the Pacific is in the middle. The map is 1000 x 434.8 units. */
   const RAD = Math.PI / 180, M = Math.sqrt(3) / 2, A = [1.340264, -.081106, .000893, .003796];
   const SCALE = 184.7315677, TOP = 1.3067131, CENTRE = 155, MW = 1000, MH = 434.8;
@@ -77,7 +80,7 @@
     return place;
   });
   places.forEach(p => {
-    if (p.thumb) p.pin.append(Object.assign(make('img'), { src: p.thumb.src.replace('.webp', '-s.webp'), alt: '', loading: 'lazy' }));
+    if (p.thumb) p.pin.append(Object.assign(make('img'), { src: sized(p.thumb.src, 's'), alt: '', loading: 'lazy' }));
     p.pin.append(make('span', '', p.city));
   });
   const arcs = stops.slice(1).map((b, i) => {
@@ -167,7 +170,7 @@
 
   /* Movement */
   let flight = 0;
-  function fly(target, to = along, time = 900) {
+  function fly(target, to = along, time = 450) {
     cancelAnimationFrame(flight);
     target = clampView(target);
     const from = { ...view }, start = along, t0 = performance.now();
@@ -217,7 +220,7 @@
       open.type = 'button';
       open.style.setProperty('--ratio', photo.width / photo.height);
       const { src, alt = `${trip.city}, photo ${n + 1}`, width, height } = photo;
-      open.append(Object.assign(make('img'), { src, alt, width, height, loading: 'lazy' }));
+      open.append(Object.assign(make('img'), { src: sized(src, 'm'), alt, width, height, loading: 'lazy' }));
       open.addEventListener('click', () => look(photos, n));
       wall.append(open);
     });
@@ -232,8 +235,8 @@
     play.textContent = 'Pause';
     const next = i => {
       go(i);
-      (trips[i + 1]?.photos || []).slice(0, 3).forEach(p => { new Image().src = p.src; }); // ready in time for the next stop
-      timer = setTimeout(() => i + 1 < trips.length ? next(i + 1) : pause(), 2200);
+      (trips[i + 1]?.photos || []).slice(0, 3).forEach(p => { new Image().src = sized(p.src, 'm'); }); // ready in time for the next stop
+      timer = setTimeout(() => i + 1 < trips.length ? next(i + 1) : pause(), 1100);
     };
     if (current === trips.length - 1) { along = 0; next(0); } else next(current + 1);
   });

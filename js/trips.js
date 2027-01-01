@@ -1,5 +1,5 @@
 // Places on the Life page, oldest first. Going back to a city is simply another entry.
-// Photos are in images/travel/ (name-s.webp is the small one on the map); the first is the one on the map.
+// Photos are in images/travel/ (name-s.webp is the small one on the map, name-m.webp the one on the photo wall); the first is the one on the map.
 // Only city, country, lat and lon are required.
 window.TRIPS = [
   {
