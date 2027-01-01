@@ -86,9 +86,31 @@
   });
   const arcs = stops.slice(1).map((b, i) => {
     const [x0, y0] = stops[i].xy, [x1, y1] = b.xy, d = Math.hypot(x1 - x0, y1 - y0);
-    const cx = (x0 + x1) / 2, cy = Math.max(6, (y0 + y1) / 2 - d * .3);
+    const cx = (x0 + x1) / 2, cy = Math.max(6, (y0 + y1) / 2 - d * (/car|train/.test(trips[i + 1].by) ? .12 : .3)); // flights arch higher
     return t => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1];
   });
+
+  /* Ways to travel: drawn facing right. The plane is seen from above, the car and the train from the side. */
+  const RIDES = {
+    plane: [new Path2D('M11 0Q11-1.6 8-1.6H3L-2-10H-4.6L-2.4-1.6H-7L-9.4-4.6H-11L-9.8 0L-11 4.6H-9.4L-7 1.6H-2.4L-4.6 10H-2L3 1.6H8Q11 1.6 11 0Z')],
+    car: [new Path2D('M-11.5 4V0Q-11.5-1.6-9.5-2L-6.5-2.6L-3.5-7H3L7-2.4L10-1.6Q11.5-1 11.5 1V4ZM-4.2-2.6H-.6V-5.3H-2.4ZM1-2.6H4.7L2.2-5.3H1Z'),
+      new Path2D('M-9 4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0ZM3.6 4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0Z')],
+    train: [new Path2D('M-12 4.5V-6H3Q9-5.5 12 1.5Q12.8 4.5 10 4.5ZM-10-3.5V-.5H-7V-3.5ZM-5.3-3.5V-.5H-2.3V-3.5ZM-.6-3.5V-.5H2.4V-3.5ZM4.1-3.5V-.5H8.8Q7.5-2.8 5.6-3.5Z'),
+      new Path2D('M-12 6.2H11V8H-12Z')],
+  };
+  function ride(by, [x, y], [x2, y2], size) {
+    const back = x2 < x;
+    ctx.save();
+    ctx.translate(x, y);
+    if (by === 'plane') ctx.rotate(Math.atan2(y2 - y, x2 - x));
+    else { ctx.rotate(Math.max(-.5, Math.min(.5, Math.atan2(y2 - y, Math.abs(x2 - x)))) * (back ? -1 : 1)); ctx.scale(back ? -1 : 1, 1); }
+    ctx.scale(size, size);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = ctx.fillStyle = '#fff';
+    RIDES[by].forEach(p => { ctx.stroke(p); ctx.fill(p); });
+    ctx.fillStyle = red;
+    RIDES[by].forEach(p => ctx.fill(p, 'evenodd'));
+    ctx.restore();
+  }
 
   /* Camera */
   let W = 0, H = 0, view = { x: MW / 2, y: MH / 2, k: 1 }, current = still.matches ? trips.length - 1 : 0, along = current, moved = false;
@@ -132,12 +154,24 @@
         for (let n = 0; n <= 40; n++) ctx.lineTo(...at(arc(from + (to - from) * n / 40)));
         ctx.stroke();
       };
-      const done = Math.min(1, Math.max(0, along - i));
-      ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff';
-      if (done) trace(0, done);
-      ctx.lineWidth = 2; ctx.strokeStyle = red;
-      if (done) trace(0, done);
+      const done = Math.min(1, Math.max(0, along - i)), by = trips[i + 1].by;
+      if (!done) return;
+      const stroke = (width, color, dash = []) => { ctx.lineWidth = width; ctx.strokeStyle = color; ctx.setLineDash(dash); trace(0, done); };
+      // Roads are solid, railways striped, flights dashed
+      ctx.lineCap = by === 'train' || by === 'plane' ? 'butt' : 'round';
+      stroke(by === 'train' ? 6 : 3.5, '#fff');
+      stroke(by === 'train' ? 4 : 2, red, by === 'plane' ? [7, 5] : []);
+      if (by === 'train') stroke(2, '#fff', [6, 6]);
+      ctx.setLineDash([]);
     });
+    // Finished legs keep a small sign of how they were travelled, where there is room for one; the latest go first
+    const signs = [];
+    for (let i = Math.min(arcs.length, Math.floor(along)) - 1; i >= 0; i--) {
+      const by = trips[i + 1].by, a = at(arcs[i](0)), b = at(arcs[i](1)), c = at(arcs[i](.5));
+      if (!RIDES[by] || Math.hypot(b[0] - a[0], b[1] - a[1]) < 70 || signs.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 30)) continue;
+      signs.push(c);
+      ride(by, c, at(arcs[i](.52)), .8);
+    }
     places.forEach(p => {
       if (!reached(p)) return;
       const [x, y] = at(p.xy), night = dark(height(p.lat, p.lon));
@@ -153,8 +187,13 @@
     });
     const leg = Math.floor(along), part = along - leg;
     if (part > .001 && arcs[leg]) {
-      const [x, y] = at(arcs[leg](part));
-      ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = red; ctx.stroke();
+      const [x, y] = at(arcs[leg](part)), by = trips[leg + 1].by;
+      // Just before the end the direction is taken from the point behind
+      const t = Math.min(part, .98);
+      if (RIDES[by]) {
+        const [ax, ay] = at(arcs[leg](t)), [bx, by2] = at(arcs[leg](t + .02));
+        ride(by, [x, y], [x + bx - ax, y + by2 - ay], 1.35);
+      } else { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = red; ctx.stroke(); }
     }
 
     // Only the current city shows its photo; the ones before stay as dots
@@ -204,7 +243,7 @@
     return button;
   });
   function show(i) {
-    const trip = trips[i], photos = trip.photos || [];
+    const trip = trips[i], photos = trip.photos || stops[i].photos || [];
     current = i;
     marks.forEach((m, n) => { m.classList.toggle('past', n <= i); n === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current'); });
     const m = marks[i].parentNode;
